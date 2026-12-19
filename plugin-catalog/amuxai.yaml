@@ -4,7 +4,7 @@ repo: https://github.com/amuxai/hermes-provider-amuxai
 sha: 4606c1d8187b4ce1b9a1a1b02a5bfc7395f6b643
 version: "1.0.0"
 description: >-
-  Amux AI as a Hermes model provider (`--provider amuxai` or Amux AI in `hermes model`):
+  Amux AI as a Quanty model provider (`--provider amuxai` or Amux AI in `hermes model`):
   unified OpenAI-compatible Chat Completions gateway at https://gateway.amux.ai/v1 for
   Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax, and Grok models with side-by-side
   provider pricing, automatic failover, and optional per-request routing suffixes
@@ -14,8 +14,8 @@ description: >-
   (including per-provider windows for `:<provider>` suffixes) and capability badges. Disclosure —
   registers one model provider profile at import and nothing else (no tools, hooks, middleware,
   commands, shell execution, local file access, or background daemons). Prompts, conversation
-  history, tool definitions, tool results, and attached images are sent by Hermes directly to
-  https://gateway.amux.ai/v1 (or AMUX_BASE_URL) using AMUX_API_KEY read through Hermes's
+  history, tool definitions, tool results, and attached images are sent by Quanty directly to
+  https://gateway.amux.ai/v1 (or AMUX_BASE_URL) using AMUX_API_KEY read through Quanty's
   profile-aware secret scope. Amux AI routes requests to upstream model providers according to
   your workspace settings and bills usage per token from your Amux AI balance (privacy policy:
   https://amux.ai/docs/legal/privacy). The plugin's only network call is GET {base_url}/models

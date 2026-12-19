@@ -5,7 +5,7 @@ import { type CSSProperties, memo, type ReactNode, useState } from 'react'
 import { RowButton } from '@/components/ui/row-button'
 import { cn } from '@/lib/utils'
 
-import { catalogAuthor, type CatalogEntry, catalogLabel } from './catalog-data'
+import { catalogAuthor, type CatalogEntry, catalogDisplayName, catalogLabel } from './catalog-data'
 import { CatalogDates, CatalogHeaderMeta, CatalogMetadata, CatalogRating } from './catalog-metadata'
 
 export function catalogIcon(category: string) {
@@ -117,11 +117,11 @@ export const CatalogCard = memo(function CatalogCard({ entry, action, accentInde
               detail; real controls sit above it (`relative`). One focus stop per card. */}
           <RowButton
             aria-haspopup="dialog"
-            aria-label={entry.name}
+            aria-label={catalogDisplayName(entry)}
             className="min-w-0 flex-1 text-left font-semibold leading-snug after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary focus-visible:after:-outline-offset-2"
             onClick={() => onOpen(entry)}
           >
-            <span className="catalog-card-title line-clamp-2 min-w-0 break-words text-lg">{variant === 'default' ? entry.name : catalogLabel(entry.name)}</span>
+            <span className="catalog-card-title line-clamp-2 min-w-0 break-words text-lg">{variant === 'default' ? catalogDisplayName(entry) : catalogLabel(catalogDisplayName(entry))}</span>
           </RowButton>
           {variant === 'default' && action && (
             <span className="relative shrink-0 opacity-[.66] transition-opacity group-hover:opacity-100 group-hover:transition-none group-focus-within:opacity-100 group-focus-within:transition-none">

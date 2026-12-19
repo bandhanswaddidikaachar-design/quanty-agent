@@ -9,7 +9,7 @@ description: >-
   locked PyPI dependencies on first start. The server reads only user-supplied EML and ICS exports
   in its profile data directory. It never contacts the school apps, reads credentials, writes exports,
   or sends telemetry. No live sync or recurring-event expansion. Returned content goes to the
-  configured Hermes model.
+  configured Quanty model.
 maintainer: ishank26
 tier: community
 category: tools

@@ -8,7 +8,7 @@ description: >-
   multi-file V4A patch and every occurrence of a replace_all edit); later the plugin
   checks whether you kept it, rewrote it or took it out again, and /house-style learn
   distils a bounded batch of those before/after pairs into short numbered rules, which
-  /house-style learn confirm writes into the project context file Hermes already reads —
+  /house-style learn confirm writes into the project context file Quanty already reads —
   .hermes.md/HERMES.md, else AGENTS.md, else CLAUDE.md, else .cursorrules, else a new
   AGENTS.md — inside a marked block you own, so the rules reach the model through normal
   context loading and Claude Code reads the same file. /house-style status shows the

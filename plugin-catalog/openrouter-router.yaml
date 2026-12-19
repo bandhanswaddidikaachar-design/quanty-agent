@@ -14,7 +14,7 @@ description: >-
   disk for 10 minutes under the active profile's
   <HERMES_HOME>/cache/openrouter-router; the account
   balance reads /api/v1/credits and /api/v1/key with the user's
-  OPENROUTER_API_KEY, read only through Hermes' secret scope
+  OPENROUTER_API_KEY, read only through Quanty' secret scope
   (agent.secret_scope.get_secret, no process-env or .env fallback) and sent
   only to openrouter.ai (cross-origin redirects are refused); rewrites the
   provider_routing.models block of the active

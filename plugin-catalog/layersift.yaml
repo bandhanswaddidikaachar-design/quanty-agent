@@ -18,7 +18,7 @@ description: >-
   docker or contacts a registry, no credentials, no subprocess, never extracts
   to disk, no third-party dependencies, no self-update.
   Disclosure: reads the local image archives you pass it (read-only), only
-  regular files, and honours Hermes' core read denylist.
+  regular files, and honours Quanty' core read denylist.
 maintainer: rodricksz4h5
 tier: community
 category: tools

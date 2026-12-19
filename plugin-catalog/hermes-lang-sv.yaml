@@ -3,7 +3,7 @@ repo: https://github.com/Norin-Media/hermes-lang-sv
 sha: 7c746f5d8d7cc21c411fdabc01ac8b86b1845b43
 title: "Swedish (Svenska) Language Pack"
 description: >-
-  Swedish (Svenska) language pack for Hermes Agent 1.0.0 — full UI translation across every pluggable surface:
+  Swedish (Svenska) language pack for Quanty Agent 1.0.0 — full UI translation across every pluggable surface:
   Core (CLI, gateway, approvals, tips: 3,542/3,542 keys), Ink TUI (1,453/1,453 keys), and Desktop/Webapp
   (6,094 YAML + 8 JS array/plural entries = 6,102/6,102 keys). Verified with hermes plugins validate.
   Disclosure — text-only YAML catalogs plus a minimal Desktop SDK plugin.js that only calls

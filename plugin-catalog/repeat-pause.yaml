@@ -11,7 +11,7 @@ description: >-
   streak. The job keeps running; the plugin never pauses, edits or removes it. A run with an
   observed tool error is never held. /repeats lists and resets streaks. Roadmap item 5 in #158538.
   Disclosure — a transform_llm_output hook appends the notice and rewrites held cron replies to
-  [SILENT], which Hermes does not deliver; interactive and gateway chat replies are never changed;
+  [SILENT], which Quanty does not deliver; interactive and gateway chat replies are never changed;
   writes <HERMES_HOME>/repeat-pause/streaks.json and a .lock file (or the state_dir setting; 0700
   dir, 0600 file) holding job ids, SHA-256 fingerprints of normalized replies and counts, never
   reply text; uses one in-process storage thread; makes no network calls, runs no subprocesses,
@@ -35,4 +35,4 @@ capabilities:
 known_issues:
   - "Script-mode (no_agent) cron jobs and monitor-gate unchanged ticks have no agent turn, so they are not seen. The cron run-lifecycle hook requested in #57971 would cover them."
   - "transform_llm_output carries no run outcome. A run that fails without an observed tool error (an interruption or iteration limit) and whose reply matches the previous good result can be held. An outcome field in the transform payload would close this."
-  - "If another plugin's transform_llm_output rewrites first, Hermes uses that rewrite and this plugin's notice or hold does not apply."
+  - "If another plugin's transform_llm_output rewrites first, Quanty uses that rewrite and this plugin's notice or hold does not apply."

@@ -1,9 +1,9 @@
 name: workspace
-title: Hermes Workspace
+title: Quanty Workspace
 repo: https://github.com/kaosjammo/hermes-workspace
 sha: b41c93a4d954bd567ddd7a27ded62d93c3b80c59
 subdir: dist/workspace
-description: Local rich documents and typed databases with passage-linked comments and native Hermes review.
+description: Local rich documents and typed databases with passage-linked comments and native Quanty review.
 maintainer: kaosjammo
 tier: community
 category: desktop

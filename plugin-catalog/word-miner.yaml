@@ -4,7 +4,7 @@ sha: "510119b9ffd48eedbc007791e4edf4b809c45c1f"
 description: >
   Turn any text you are consuming (lyrics, subtitles, articles, chat) into a
   personal vocabulary deck and run short daily spaced-repetition sessions inside
-  Hermes. Any language pair. Local only — SQLite event log, SM-2-like scheduler
+  Quanty. Any language pair. Local only — SQLite event log, SM-2-like scheduler
   with response-time adjustment, 3+3+3+1 sessions, two-stage graduation. No Anki,
   no AnkiConnect, no network. The model extracts lemmas; four tools plus /deck
   and a bundled mining skill. Disclosure — stores decks and review history under

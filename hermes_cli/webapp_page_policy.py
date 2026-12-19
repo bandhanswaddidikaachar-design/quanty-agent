@@ -40,7 +40,7 @@ def page_headers(request: Request, html: str, headers: dict) -> dict:
     # and local servers or sockets behind a Host-rewriting proxy.
     policy = "; ".join((
         "default-src 'none'",
-        f"script-src 'self' blob: 'wasm-unsafe-eval' {hashes}",
+        f"script-src 'self' blob: 'wasm-unsafe-eval' https://static.cloudflareinsights.com {hashes}",
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' data: https://fonts.gstatic.com",

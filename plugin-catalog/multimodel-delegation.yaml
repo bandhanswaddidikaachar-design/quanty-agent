@@ -12,7 +12,7 @@ title: Multi-Model Delegation
 readme: true
 platforms: []
 known_issues:
-  - "After setting delegation.backend to multimodel, start a new Hermes session so delegate_task exposes the per-task routing parameters."
+  - "After setting delegation.backend to multimodel, start a new Quanty session so delegate_task exposes the per-task routing parameters."
   - "target_model, target_provider, and worker_profile appear only when their allowlist is configured under delegation.backends.multimodel."
 capabilities:
   provides_tools: []

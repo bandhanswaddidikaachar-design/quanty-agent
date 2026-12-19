@@ -12,14 +12,14 @@ docs_url: https://soldy.ai/mcp
 description: >-
   Create product ads, compare opening hooks and recreate authorized reference videos.
   The configuration-only plugin connects to https://mcp.soldy.ai/mcp over Streamable HTTP.
-  Hermes handles browser OAuth and stores tokens in the active profile.
+  Quanty handles browser OAuth and stores tokens in the active profile.
   Tool arguments, prompts and supplied media go to Soldy, which can record usage metadata.
   Tool results can reach the user's model provider.
   Tools and workflow instructions are served remotely and may change independently of the pin.
   Tools can change or delete workspace content and spend credits on generation.
   The plugin sets trust to untrusted. Approval prompts can include read-only tools.
   The plugin runs no local code or background service.
-  Disclosure — tool arguments, prompts and supplied media go to Soldy's hosted server at mcp.soldy.ai, which can record usage metadata; tools and workflow instructions are served remotely and can change independently of the pinned version; tools can upload assets, change or delete workspace content and spend Soldy credits, and the plugin marks the server untrusted so Hermes asks before each call.
+  Disclosure — tool arguments, prompts and supplied media go to Soldy's hosted server at mcp.soldy.ai, which can record usage metadata; tools and workflow instructions are served remotely and can change independently of the pinned version; tools can upload assets, change or delete workspace content and spend Soldy credits, and the plugin marks the server untrusted so Quanty asks before each call.
 known_issues:
   - "After enabling the plugin, run hermes mcp login soldy to authorize a workspace."
 capabilities:

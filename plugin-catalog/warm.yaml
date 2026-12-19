@@ -15,7 +15,7 @@ description: >-
   Warm's bank connections are read-only via Plaid and cannot move money. Read-and-write grants
   expose write tools (describe_operation, invoke_operation, request_handoff) that preview changes
   and require explicit approval in Warm by default; the package marks the server untrusted
-  (trust: untrusted), so Hermes asks before running non-read-only tools and refuses them in
+  (trust: untrusted), so Quanty asks before running non-read-only tools and refuses them in
   unattended runs. The remote tool inventory is served at runtime and is not covered by the pinned sha.
 maintainer: Warm
 tier: community

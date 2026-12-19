@@ -13,8 +13,8 @@ description: >-
   and contain the private profile, CV, stories, contacts and tracker; the bundled
   local scripts act only when the user or host agent invokes them. `draft_only`
   remains the default. The released core has clean, reversible local lifecycle
-  evidence for Hermes Agent, Claude Code and OpenClaw; this catalog entry only
-  distributes the Hermes package. Optional Google Sheets, Gmail and Obsidian
+  evidence for Quanty Agent, Claude Code and OpenClaw; this catalog entry only
+  distributes the Quanty package. Optional Google Sheets, Gmail and Obsidian
   integrations require separate user configuration and explicit authorization.
   The opt-in Job Radar queries candidate-selected public Greenhouse or Lever
   boards only when explicitly invoked or separately scheduled by the user.

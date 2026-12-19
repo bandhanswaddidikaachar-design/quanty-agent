@@ -4,10 +4,10 @@ sha: "b048fdbce4e4f9241ca6e325f544db02c5107bce"
 version: "0.1.0"
 title: "Tmux Watch"
 description: >-
-  Hermes Desktop pane and status-bar chip showing live tmux sessions on any
+  Quanty Desktop pane and status-bar chip showing live tmux sessions on any
   number of SSH-reachable hosts, with real ANSI colour and an active / idle /
   possibly-stuck signal per session. Built to watch coding agents (Claude Code,
-  Codex, Hermes) on remote dev boxes without attaching. Disclosure: the backend
+  Codex, Quanty) on remote dev boxes without attaching. Disclosure: the backend
   shells out to the system ssh client (BatchMode, your own ~/.ssh/config and
   keys) and runs only "tmux list-sessions" and "tmux capture-pane -e" on the
   hosts you list in ~/.config/hermes-tmux-watch/config.json (an example file is
@@ -28,7 +28,7 @@ screenshots:
   - https://raw.githubusercontent.com/Dofeyna/hermes-tmux-watch/b048fdbce4e4f9241ca6e325f544db02c5107bce/docs/pane.png
   - https://raw.githubusercontent.com/Dofeyna/hermes-tmux-watch/b048fdbce4e4f9241ca6e325f544db02c5107bce/docs/chip.png
 known_issues:
-  - "When Desktop connects to a remote Hermes, the pane is installed per Desktop machine; tick the desktop component on each one."
+  - "When Desktop connects to a remote Quanty, the pane is installed per Desktop machine; tick the desktop component on each one."
   - "A 5-second snapshot view, not a live PTY: it never sends keys into a session."
   - "Possibly stuck means the screen has not changed for 5 minutes, so a session that is simply idle (a quiet shell) is flagged the same way."
 capabilities:

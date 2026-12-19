@@ -5,7 +5,7 @@ screenshots:
   - https://raw.githubusercontent.com/zzhan1q/hermes-limits-monitor/bd6810701442e2b2a91a4be2ea9811a88e1236aa/screenshots/limits-monitor.png
 title: Limits
 description: >-
-  Read-only Hermes Desktop quota pane showing provider allowance windows exposed by Hermes across reachable profiles. It uses the public Hermes RPC surface and deliberately avoids direct vendor usage endpoints and credential-file access.
+  Read-only Quanty Desktop quota pane showing provider allowance windows exposed by Quanty across reachable profiles. It uses the public Quanty RPC surface and deliberately avoids direct vendor usage endpoints and credential-file access.
 maintainer: zzhan1q
 tier: community
 category: desktop

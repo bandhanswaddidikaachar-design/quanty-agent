@@ -9,7 +9,7 @@ description: 'Microsoft Teams meeting pipeline: turns Microsoft Graph change not
   subscriptions. Summaries are also written to Notion and Linear when those sinks are enabled, and a
   re-run goes through the same sinks, updating the Notion page or Linear issue it already wrote. Tested
   with stand-ins only, not against a real Microsoft 365 tenant, Notion workspace or Linear team. Formerly
-  built into Hermes core; existing users are migrated automatically.
+  built into Quanty core; existing users are migrated automatically.
   Disclosure: one Python dependency (httpx). It calls Microsoft Graph (login.microsoftonline.com,
   graph.microsoft.com) with the app-only credentials in MSGRAPH_TENANT_ID / MSGRAPH_CLIENT_ID /
   MSGRAPH_CLIENT_SECRET, reading the meeting artifacts your app registration is granted. Transcripts

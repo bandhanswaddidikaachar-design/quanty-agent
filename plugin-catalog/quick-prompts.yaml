@@ -2,7 +2,7 @@ name: quick-prompts
 repo: https://github.com/tozes/hermes-quick-prompts
 sha: c0e4b62a42cfbc920725d9f417962ad088bda100
 title: Quick prompts
-description: 'One-click prompt buttons above the Hermes Desktop chat input: a click fills the input with
+description: 'One-click prompt buttons above the Quanty Desktop chat input: a click fills the input with
   the prompt and never sends. Prompts are edited under Settings → Plugins and stored in the app''s local
   storage. Desktop-only (desktop/plugin.js inside the plugin SDK surface, host.composer draft API);
   no agent tools, hooks, middleware, network calls or env vars.'

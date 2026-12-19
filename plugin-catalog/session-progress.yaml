@@ -2,7 +2,7 @@ name: session-progress
 title: Session Progress
 repo: https://github.com/ormeilu/hermes-session-progress
 sha: 77f835481277a9ead1ea333afd5fe6070feed7d1
-description: Show a horizontal progress bar, measured pace, and estimated time remaining for the focused Hermes Desktop session.
+description: Show a horizontal progress bar, measured pace, and estimated time remaining for the focused Quanty Desktop session.
 maintainer: ormeilu
 tier: community
 category: desktop

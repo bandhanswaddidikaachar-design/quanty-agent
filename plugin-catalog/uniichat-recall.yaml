@@ -12,7 +12,7 @@ description: >-
   on POSIX and msvcrt byte-range locks on Windows, with a background thread that
   rebuilds the summary tree after turns are appended. Chat, summarization,
   recall routing/answering, and query-expansion calls use the user's configured
-  Hermes provider via ctx.llm (no hardcoded third-party endpoint or API key;
+  Quanty provider via ctx.llm (no hardcoded third-party endpoint or API key;
   runs offline when summarize: false). Optional dense_recall embeddings send
   redacted record excerpts (first 4,000 characters) and query text to a
   user-configured OpenAI-compatible embeddings endpoint using a secret resolved

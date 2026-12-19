@@ -33,6 +33,6 @@ capabilities:
   provides_middleware: []
   requires_env: []
 known_issues:
-  - "Declines are only recorded when Hermes shows a native schedule approval card (#158289, not yet merged). On a release where cronjob_manage never prompts there is no \"no\" to record; the duplicate-job veto still works."
+  - "Declines are only recorded when Quanty shows a native schedule approval card (#158289, not yet merged). On a release where cronjob_manage never prompts there is no \"no\" to record; the duplicate-job veto still works."
   - "Matching is by token overlap after stripping dates and times. It catches the same job on a new date, not a genuinely reworded job."
   - "Only cronjob_manage create/update calls are checked. Jobs made with hermes cron, the dashboard or an API are not."

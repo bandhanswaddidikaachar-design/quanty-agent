@@ -11,6 +11,8 @@ export type CatalogKind = 'skills' | 'plugins'
 export interface CatalogEntry {
   id: string
   name: string
+  /** Display-only name with Quanty branding; never used as an install identity. */
+  displayName?: string
   description: string
   overview: string
   category: string
@@ -55,9 +57,11 @@ export interface CatalogEntry {
   searchMetadata: string
 }
 
-// The public domain redirects here without CORS headers on the redirect.
-// Use the docs' actual static host, not GitHub's API or repository endpoints.
-const CATALOG_BASE = 'https://nousresearch.github.io/hermes-agent/docs/api'
+// Upstream docs snapshot — kept for the legacy skills fetch only.
+const UPSTREAM_CATALOG_BASE = 'https://nousresearch.github.io/hermes-agent/docs/api'
+// Quanty Market serves a branded plugin-catalog mirror from the webapp origin.
+const PLUGINS_CATALOG_BASE = '/market-catalog'
+const catalogBase = (kind: CatalogKind) => (kind === 'plugins' ? PLUGINS_CATALOG_BASE : UPSTREAM_CATALOG_BASE)
 /** A download with no new bytes for this long is aborted (inactivity, not total time). */
 const CATALOG_STALL_MS = 60_000
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
@@ -89,6 +93,27 @@ function webUrl(value: unknown): string | null {
  *  slugs read as words (`software-development` → `Software Development`). */
 export const catalogLabel = (value: string) =>
   value.includes('.') ? value : value.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+
+/** Quanty display copy for prose: brand words only; commands, slugs and URLs stay intact. */
+export function brandCatalogCopy(value: string) {
+  return value
+    .replace(/Nous Research/g, 'Quantrinity')
+    .replace(/NousResearch/g, 'Quanty')
+    .replace(/\bNous\b/g, 'Quanty')
+    .replace(/\bHermes\b/g, 'Quanty')
+}
+
+/** Display-only catalog title: rebrand brand tokens without changing the functional `name`. */
+export function brandCatalogName(value: string) {
+  return brandCatalogCopy(value)
+    .replace(/(^|[-_\s])nousresearch(?=$|[-_\s])/gi, '$1Quanty')
+    .replace(/(^|[-_\s])nous(?=$|[-_\s])/gi, '$1Quanty')
+    .replace(/(^|[-_\s])hermes(?=$|[-_\s])/gi, '$1Quanty')
+}
+
+/** Brand-safe display label for a parsed entry (falls back for fixtures without displayName). */
+export const catalogDisplayName = (entry: Pick<CatalogEntry, 'displayName' | 'name'>) =>
+  entry.displayName ?? entry.name
 
 /** The author line beside the source badge: empty when there is no author or it would only repeat the badge. */
 export const catalogAuthor = ({ author, source }: Pick<CatalogEntry, 'author' | 'source'>) =>
@@ -164,14 +189,17 @@ function catalogEntry(kind: CatalogKind, row: any): CatalogEntry {
   const commands = strings(row.commands)
   const platforms = strings(row.platforms)
   const requirements = strings(kind === 'plugins' ? caps.requiresEnv : row.envVars)
-  const author = text(row.maintainer ?? row.author)
-  const description = text(row.description)
+  const author = brandCatalogCopy(text(row.maintainer ?? row.author))
+  const description = brandCatalogCopy(text(row.description))
+  const overview = brandCatalogCopy(text(row.overview))
+  const displayName = brandCatalogName(name)
 
   return {
     id: `${source}:${identifier}`,
     name,
+    displayName,
     description,
-    overview: text(row.overview),
+    overview,
     category,
     categoryLabel,
     source,
@@ -194,10 +222,11 @@ function catalogEntry(kind: CatalogKind, row: any): CatalogEntry {
     ...catalogSignals(kind, row),
     search: [
       name,
+      displayName,
       identifier,
-      catalogLabel(name),
+      catalogLabel(displayName),
       description,
-      text(row.overview),
+      overview,
       author,
       category,
       categoryLabel,
@@ -255,7 +284,7 @@ export async function fetchCatalog(kind: CatalogKind): Promise<CatalogEntry[]> {
 
   try {
     // Same published snapshots as the docs galleries; no per-entry fan-out.
-    const response = await fetch(`${CATALOG_BASE}/${kind}.json`, {
+    const response = await fetch(`${catalogBase(kind)}/${kind}.json`, {
       credentials: 'omit',
       signal: controller.signal
     })

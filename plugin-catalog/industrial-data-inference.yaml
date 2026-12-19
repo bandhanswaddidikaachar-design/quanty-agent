@@ -5,7 +5,7 @@ sha: e5f4f5d6ef7f730e0e9af2ef6a8e68074ee94e9b
 description: >-
   Chat with Industrial Data Inference (IDE) models (Qwen, Nemotron, served from GPUs in Canada) using your IDE API key,
   with the model list and each model's context, image input, tools and thinking read from IDE's live catalog.
-  Disclosure — Hermes sends your IDE API key, prompts, images, tool calls and results to
+  Disclosure — Quanty sends your IDE API key, prompts, images, tool calls and results to
   https://infer.industrialdata.ca/v1 (or the endpoint set in IDE_BASE_URL), billed to your IDE wallet; the plugin
   reads the public model catalog at that endpoint without the key. No files read, no commands, no telemetry.
 maintainer: dashline

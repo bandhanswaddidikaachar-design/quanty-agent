@@ -1,4 +1,4 @@
-# Entrada para o plugin-catalog do Hermes (NousResearch/hermes-agent).
+# Entrada para o plugin-catalog do Quanty (NousResearch/hermes-agent).
 #
 # Destino: plugin-catalog/openalgo-charts.yaml no repositório upstream, via PR.
 # Sem isso o cartão em Settings -> Plugins mostra apenas "on disk" (plugin instalado
@@ -11,7 +11,7 @@ sha: 5b8f1c33bde9cdaf8c023875d3e706aa6c7c1479
 tier: community
 category: desktop
 description: >-
-  Native chart terminal for Hermes Desktop over OpenAlgo Charts 2.7.0 (Apache-2.0, vendored
+  Native chart terminal for Quanty Desktop over OpenAlgo Charts 2.7.0 (Apache-2.0, vendored
   into plugin.js): full toolbar, 112 indicators, drawing rail, Data/Objects panels, price
   alerts, and 5 public crypto feeds (Binance, Hyperliquid, HL testnet, Aster, Aster testnet).
   No key, no CDN, no extra service; the status-bar chip opens the self-hosted OpenAlgo web UI.

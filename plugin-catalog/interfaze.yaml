@@ -20,7 +20,7 @@ description: >-
   explicit consent. Results go into the session context and reach the user's model
   provider. The tool list
   comes from the server at run time, so the pinned commit does not cover it. The
-  package marks the server untrusted, so Hermes asks before get_upload_url. No
+  package marks the server untrusted, so Quanty asks before get_upload_url. No
   telemetry, no stored credentials, no self-update.
 maintainer: "jade-interfaze <jade@interfaze.ai>"
 tier: community

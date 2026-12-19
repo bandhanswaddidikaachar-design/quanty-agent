@@ -10,7 +10,7 @@ description: >-
   a skill covering the tool set, plan gating, write scope and export
   verification. Disclosure — Unofficial connector, not affiliated with,
   endorsed by or supported by Pocket / HeyPocket. The package holds no logic
-  and no credentials: Hermes interpolates the user's own Pocket API key
+  and no credentials: Quanty interpolates the user's own Pocket API key
   (POCKETAI_API_KEY, set through this plugin's settings) into the Authorization
   header at connect time, so every request goes to that one endpoint over HTTPS
   and nowhere else. No telemetry, no analytics, no third-party hops. Tools that
@@ -18,7 +18,7 @@ description: >-
   Pocket account and needs a Read & write key (a read-only key fails with
   insufficient scope). The server advertises seven tools; a free Pocket plan
   exposes six, so get_pocket_conversation and query_pocket_meetings are absent
-  there. The server sets no trust level, so Hermes runs that action-item edit
+  there. The server sets no trust level, so Quanty runs that action-item edit
   without asking first.
 maintainer: ben0551
 tier: community

@@ -18,7 +18,7 @@ screenshots:
   - https://raw.githubusercontent.com/MichaelZelbel/hermes-telegram-stickers/fca128329ae62f5705d1228b4ace6ca6a1930a96/packs/mochi/mochi-done.png
 known_issues:
   - "Needs a Telegram gateway with a bot token. Outside a Telegram chat (hermes chat, other platforms) the tag is only removed; add platforms in the plugin settings to change that."
-  - "With streaming switched on, the tag can show for a moment until Hermes replaces the message with the final text."
+  - "With streaming switched on, the tag can show for a moment until Quanty replaces the message with the final text."
   - "The name hermes-telegram-stickers is also the repository name of an unrelated plugin listed as telegram-stickers (churnast). This one is tag-driven with fixed sets and has no tools; the other one gives the agent sticker tools. Install by the catalog key shown here."
 capabilities:
   provides_hooks: [pre_llm_call, transform_llm_output]

@@ -3,13 +3,13 @@ title: Zenifra
 repo: https://github.com/zenifra/hermes-provider-zenifra
 sha: bd43d132ef13d419be91035520198ec264adb169
 description: >-
-  Zenifra as a Hermes model provider (`--provider zenifra`, alias `zenifra-ai`) over its
+  Zenifra as a Quanty model provider (`--provider zenifra`, alias `zenifra-ai`) over its
   OpenAI-compatible Chat Completions API at https://ai.zenifra.com/v1 (overridable with
   ZENIFRA_BASE_URL). Disclosure: registers one model provider at import and nothing else (no tools,
   hooks, middleware, commands, background threads, shell commands or file access). Prompts, tool
   schemas and tool results go to https://ai.zenifra.com/v1 (or a user-configured ZENIFRA_BASE_URL)
-  through Hermes's own client with ZENIFRA_API_KEY resolved by Hermes; the /model picker uses
-  Hermes's built-in GET /v1/models. The plugin makes no requests of its own and sends no telemetry.
+  through Quanty's own client with ZENIFRA_API_KEY resolved by Quanty; the /model picker uses
+  Quanty's built-in GET /v1/models. The plugin makes no requests of its own and sends no telemetry.
 maintainer: zenifra
 tier: community
 category: models

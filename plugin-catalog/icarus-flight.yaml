@@ -9,9 +9,9 @@ maintainer: NousResearch
 tier: community
 category: desktop
 description: >-
-  Iggy perches above the message box in Hermes Desktop. Click him to play a one-button
+  Iggy perches above the message box in Quanty Desktop. Click him to play a one-button
   flying game over the conversation, or drag him into the air and watch him land.
-  An experimental, unsupported Hermes Labs plugin. It observes input and pointer activity
+  An experimental, unsupported Quanty Labs plugin. It observes input and pointer activity
   and measures rendered chat text locally for the crash animation. It saves the high score,
   sound and companion mode on this device. No network requests or agent tools.
 # The pinned README describes manual testing before catalog publication.

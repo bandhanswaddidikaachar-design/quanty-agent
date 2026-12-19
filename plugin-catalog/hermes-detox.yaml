@@ -2,7 +2,7 @@ name: hermes-detox
 repo: https://github.com/kellycryptos/hermes-detox
 sha: 3d29317aadf27e0eee6def4df1ac655549c04510
 version: "0.1.0"
-title: "Hermes Detox"
+title: "Quanty Detox"
 description: "Tool output firewall. Saves redacted tool output locally (unencrypted; redaction is pattern-based and can miss secrets; no network), gives the model a compact report, and retrieves exact lines on demand."
 maintainer: kellycryptos
 tier: community

@@ -12,7 +12,7 @@ description: >-
   tqdm rendering cleanup, and undo/snapshot plugins. Registers tool_execution middleware,
   pre_llm_call, /headway status/reset/mode, and hermes headway status; no model-facing
   tools, dashboard API, or Desktop pane. Stores atomic session/workspace
-  JSON under Hermes plugin data dir. No network, credentials, self-updater, core patches,
+  JSON under Quanty plugin data dir. No network, credentials, self-updater, core patches,
   shell, or git use in production code; scripts/demo.py alone uses subprocess for real
   local terminal commands. Large-file/total/file-count sampling is bounded and can miss
   changes; remote/external side effects are not claimed as observed progress.

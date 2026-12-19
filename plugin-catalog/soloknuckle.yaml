@@ -5,12 +5,12 @@ sha: "ef9f7565b63d2b3350095d0b953c1b6ea9c61a69"
 subdir: hermes-plugin
 version: "5.2.0"
 description: >-
-  Deterministic local guardrails for Hermes and dev workflows. Three invocable
+  Deterministic local guardrails for Quanty and dev workflows. Three invocable
   tools—git-diff secret scanning, a destructive-command firewall, and a project
-  health score—plus native Hermes surfaces: additive credential-redaction
+  health score—plus native Quanty surfaces: additive credential-redaction
   patterns, a soloknuckle:hygiene skill, hermes hygiene CLI, /hygiene, and a
   weekly hygiene-report blueprint. One rule set, same verdicts across
-  CLI/hooks/MCP/Hermes. No hooks, no middleware, no prompt rewriting, no
+  CLI/hooks/MCP/Quanty. No hooks, no middleware, no prompt rewriting, no
   telemetry.
 maintainer: Soloknuckle Contributors
 tier: community

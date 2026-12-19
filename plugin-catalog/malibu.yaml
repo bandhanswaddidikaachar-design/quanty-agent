@@ -14,7 +14,7 @@ description: >-
   profile at import and nothing else (no tools, hooks, middleware, commands, shell
   execution, local file access, or background daemons). Prompts, conversation history,
   tool definitions, tool results, and attached images go to https://api.malibu.tech/v1
-  (or MALIBU_BASE_URL) using MALIBU_API_KEY read through Hermes's secret scope. The
+  (or MALIBU_BASE_URL) using MALIBU_API_KEY read through Quanty's secret scope. The
   plugin's only network call is GET {base_url}/models with HTTP redirects refused so
   MALIBU_API_KEY never leaves the endpoint host. Collects no telemetry, performs no
   self-updates, and uses only the Python standard library.

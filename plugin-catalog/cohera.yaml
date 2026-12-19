@@ -9,7 +9,7 @@ description: >-
   local code. Every tool call and its arguments go to
   mcp.coheraapp.com. Browser OAuth grants access to every social account connected
   to Cohera, including accounts added later. Write tools affect real social posts.
-  The server is marked untrusted, so Hermes asks before write-capable calls and
+  The server is marked untrusted, so Quanty asks before write-capable calls and
   refuses them in unattended runs. The server supplies the live tool set, which
   can change independently of the pinned commit.
 maintainer: Cohera

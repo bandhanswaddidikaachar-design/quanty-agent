@@ -35,6 +35,8 @@ from hermes_cli import webapp_sign_in
 from hermes_cli.dashboard_auth import (
     completed_callbacks, get_provider, list_session_providers, native_flow)
 from hermes_cli.dashboard_auth import prefix as _prefix_mod
+from hermes_cli.dashboard_auth.allowlist import (
+    DENIED_MESSAGE, is_session_allowed, render_denied_html)
 from hermes_cli.dashboard_auth.audit import AuditEvent, audit_log
 from hermes_cli.dashboard_auth.base import (
     InvalidCodeError, InvalidCredentialsError, ProviderError, Session)
@@ -498,6 +500,15 @@ async def auth_callback(
     except ProviderError as e:
         _login_failure(request, provider_name, "provider_unreachable")
         raise _http(503, f"Provider unreachable: {e}")
+    if not is_session_allowed(session):
+        # Owner allowlist (QUANTY_ALLOWED_EMAILS): refuse before any session is minted or cookie set.
+        _login_failure(request, provider_name, "not_allowlisted",
+                       user_id=session.user_id, email=session.email)
+        denied = HTMLResponse(render_denied_html(), status_code=403, headers=_NO_STORE)
+        _clear_pkce(denied, request)
+        clear_sso_attempt_cookie(denied, prefix=_prefix(request),
+                                 gateway=webapp_sign_in.cookie_gateway(request))
+        return denied
     target, native = _complete_login(
         request, provider_name, session, broker_state=parts.get("broker", ""),
         next_raw=parts.get("next", ""))
@@ -617,6 +628,10 @@ async def auth_password_login(request: Request, body: _PasswordLoginBody):
     except ProviderError as e:
         _login_failure(request, body.provider, "provider_unreachable")
         raise _http(503, f"Provider unreachable: {e}")
+    if not is_session_allowed(session):
+        _login_failure(request, body.provider, "not_allowlisted",
+                       user_id=session.user_id, email=session.email)
+        raise _http(403, DENIED_MESSAGE)
     target, native = _complete_login(
         request, body.provider, session, broker_state=broker_state, next_raw=body.next)
     resp = JSONResponse({"ok": True, "next": target})
@@ -767,6 +782,11 @@ async def auth_native_refresh(request: Request, body: _NativeRefreshBody):
         raise _http(503, f"Auth provider {str(e)!r} unreachable")
     if refreshed is not None:
         session = refreshed[0]
+        if not is_session_allowed(session):
+            _audit(request, AuditEvent.REFRESH_FAILURE, provider=session.provider,
+                   reason="not_allowlisted", user_id=session.user_id)
+            return JSONResponse(
+                {"error": "not_allowlisted", "detail": DENIED_MESSAGE}, status_code=403)
         webapp_sign_in.gave_native_app(request, session)
         _audit(request, AuditEvent.REFRESH_SUCCESS, provider=session.provider,
                user_id=session.user_id)

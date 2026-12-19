@@ -4,12 +4,12 @@ repo: "https://github.com/catduckgnaf/hermes-advanced-github"
 sha: "bb39d90b01516ceaf1b58540bca93ee79b896300"
 description: >-
   Advanced plugins by catduckgnaf. Your GitHub notification inbox and open pull requests as their own page in
-  Hermes Desktop, in the sidebar as GitHub with the unread count. Unread or All, and categories for Comments,
+  Quanty Desktop, in the sidebar as GitHub with the unread count. Unread or All, and categories for Comments,
   Issues, PRs with CI failing, PRs with CI green and PRs waiting (on maintainer review, in your repositories, or
   on your review). Open, mark read, mark done or unsubscribe a thread; those go straight back to github.com.
   Optional native pop-ups (off, important, everything) and a Settings panel in the page. GitHub has no webhook
   for notifications, so the gateway polls the Notifications API the way GitHub asks (conditional requests, never
-  faster than X-Poll-Interval). Needs Hermes and Hermes Desktop 1.0 and a classic GitHub token. Disclosure —
+  faster than X-Poll-Interval). Needs Quanty and Quanty Desktop 1.0 and a classic GitHub token. Disclosure —
   network calls go only to api.github.com with this profile's GITHUB_TOKEN (a config_schema secret read with
   get_secret; never read from a file or written), and authenticated requests follow a redirect only within the
   same origin. The gateway polls your notifications and pull-request state in a background thread on the kanban

@@ -3,9 +3,9 @@ title: HACMDN-Net Decentralized Node Network (Local Simulation)
 repo: https://github.com/Jpalmer95/hacmdn-net
 sha: 74b3e4684e878d2891752078da47fa9a72239da7
 description: >-
-  Local, deterministic SQLite simulation of the Hermes Agent Community
+  Local, deterministic SQLite simulation of the Quanty Agent Community
   Microtuned Decentralized Node Network (HACMDN-Net) protocol. All tools,
-  slash/CLI commands, web dashboard views, and Hermes Desktop panes run
+  slash/CLI commands, web dashboard views, and Quanty Desktop panes run
   entirely locally with zero network calls: no live mesh, no Hugging Face
   ZeroGPU call, no Iroh/QUIC P2P traffic, and no real Lightning payments.
   Simulates neighborhood routing across micro-to-32B/MoE specialist
@@ -22,8 +22,8 @@ description: >-
   synthetic distillation curricula under <hermes_home>/cache/scratch/ via
   hermes_constants.get_hermes_home(); reads /proc/meminfo on Linux to check
   available RAM for Game-Guard profiling; requests no secrets or credentials;
-  mounts /api/plugins/hacmdn/* REST routes and a dashboard tab on the Hermes
-  web dashboard plus a right-docked pane and status-bar chip in Hermes Desktop
+  mounts /api/plugins/hacmdn/* REST routes and a dashboard tab on the Quanty
+  web dashboard plus a right-docked pane and status-bar chip in Quanty Desktop
   via @hermes/plugin-sdk; and optionally starts a loopback HTTP server on
   127.0.0.1:8765 only when the user explicitly runs `hermes hacmdn gui --serve`.
 maintainer: Jpalmer95

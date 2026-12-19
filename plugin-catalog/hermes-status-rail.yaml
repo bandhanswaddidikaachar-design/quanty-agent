@@ -3,7 +3,7 @@ repo: https://github.com/lee1985-cn/hermes-status-rail
 sha: f9bc073c75df740e2a579b944ef732a6fc4a73c9
 title: Status Rail
 description: >-
-  A right-hand status rail for Hermes Desktop and the browser Webapp: an avatar
+  A right-hand status rail for Quanty Desktop and the browser Webapp: an avatar
   that follows the agent's live state (thinking / working / creating / milestone /
   done), avatar looks (several per-state video/poster sets the user manages from
   the rail), the current plan driven by the agent's own todo_list, and the last

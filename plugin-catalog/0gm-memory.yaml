@@ -9,8 +9,8 @@ description: >-
   and the zgm_ask_memory tool returns dated, verbatim quotes of past messages instead of a summary. Disclosure:
   user and assistant turn text, after on-device secret redaction, is buffered locally and sent to the 0G router
   (router-api.0g.ai) as one call once about 70K tokens have built up; each recall query is sent there too. Saves and
-  queries are billed to the wallet of ZGM_MEMORY_KEY, read through Hermes's scoped secret API. Stores the unsent
-  buffer, a log without message text and one-way text hashes under the active Hermes home. Saving runs in a
+  queries are billed to the wallet of ZGM_MEMORY_KEY, read through Quanty's scoped secret API. Stores the unsent
+  buffer, a log without message text and one-way text hashes under the active Quanty home. Saving runs in a
   background thread per turn; no daemon, telemetry or self-updater.
 maintainer: 0gfoundation
 tier: community

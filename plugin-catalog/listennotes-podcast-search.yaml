@@ -9,13 +9,13 @@ description: >-
   Portable Agent Plugins v1 package with one skill and a hosted Streamable
   HTTP MCP server; no local executable code. Disclosure — tool arguments go
   to mcp.listennotes.com, and returned data reaches the model provider used
-  in Hermes. Requires a Podcast API account or API team access. API calls
+  in Quanty. Requires a Podcast API account or API team access. API calls
   use the selected app's quota and billing; transcription can incur charges
   and requires an estimate and explicit approval. The server is marked
-  untrusted for Hermes write approvals. OAuth requires the README's native
+  untrusted for Quanty write approvals. OAuth requires the README's native
   mcp_servers.listen_notes entry with auth: oauth and trust: untrusted,
   then hermes mcp login listen_notes; mcp.json alone does not enable OAuth.
-  Hermes manages the tokens. No plugin telemetry or credential-file reads.
+  Quanty manages the tokens. No plugin telemetry or credential-file reads.
   The hosted server's runtime tool catalog is not covered by the commit pin.
 maintainer: PodcastAPI
 tier: community

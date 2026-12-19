@@ -18,7 +18,7 @@ description: >-
   jobs, write files to the project's branch, invite members, grant and revoke roles, create API
   tokens, declare and call external API connections, and send_feedback (sends a report to the while
   team). A person approves in while.sh before a tool goes public, data is restored or rights are
-  granted, and the agent never sees the credentials for people's other software. Hermes stores and
+  granted, and the agent never sees the credentials for people's other software. Quanty stores and
   refreshes the OAuth tokens. The MCP tool list comes from while's server at run time, so the pinned
   commit doesn't cover it. The repository's README also documents an optional install script
   (curl | sh) for other agents, and examples/ holds sample projects; the plugin runs neither. The

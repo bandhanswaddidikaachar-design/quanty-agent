@@ -8,15 +8,15 @@ description: >-
   image_generate (image_gen.provider: venice, default krea-2-turbo) and video_generate
   (video_gen.provider: venice, default grok-imagine-1-5-private) in one plugin.
   Disclosure — sends prompts, optional source/reference images, and VENICE_API_KEY
-  (read through Hermes's profile-aware credential helpers) to api.venice.ai (or
+  (read through Quanty's profile-aware credential helpers) to api.venice.ai (or
   VENICE_BASE_URL); every generation, edit, upscale, and video queue call spends Venice
-  credits with no separate Hermes approval prompt. Private models run on Venice
+  credits with no separate Quanty approval prompt. Private models run on Venice
   infrastructure and anonymized models route upstream to third-party vendors; image
   safe_mode follows your API key's safeMode setting unless explicitly overridden in
   config. Downloads Venice's image/edit/video catalogs into an in-memory cache, routes
-  HTTP through Hermes's credentialed URL helper, downloads completed private videos from
+  HTTP through Quanty's credentialed URL helper, downloads completed private videos from
   pre-signed download_url links without sending VENICE_API_KEY (then revokes them via
-  DELETE), validates local edit source paths via Hermes file safety, and saves outputs
+  DELETE), validates local edit source paths via Quanty file safety, and saves outputs
   under $HERMES_HOME/cache/generated/images/ and $HERMES_HOME/cache/generated/videos/.
   No telemetry, shell commands, self-updates, or extra Python dependencies.
 maintainer: veniceai

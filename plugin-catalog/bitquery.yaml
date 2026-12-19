@@ -3,7 +3,7 @@ title: Bitquery
 repo: https://github.com/bitquery/hermes-plugin
 sha: 55c7cbe8591f355b31ca1405ce92419b3a5500a9
 description: >-
-  On-chain data in Hermes: token prices and candles, DEX trades, trader PnL, transfer tracing on 19
+  On-chain data in Quanty: token prices and candles, DEX trades, trader PnL, transfer tracing on 19
   chains, address labels and risk reports, Hyperliquid and Polymarket data, through Bitquery's
   hosted MCP server (Streamable HTTP, OAuth 2.1 with dynamic client registration and PKCE), with
   eight workflow skills bundled. Portable Agent Plugins v1 package (plugin.json + mcp.json +
@@ -16,10 +16,10 @@ description: >-
   order or changes the user's account. The tool list comes from Bitquery's server at run time, so
   the pinned commit doesn't cover it. Connect with browser sign-in,
   `hermes mcp add bitquery --url https://mcp.bitquery.io/mcp --auth oauth --connect-timeout 300`
-  (Hermes stores and refreshes the OAuth tokens), or, where no browser can open, with a Bitquery
+  (Quanty stores and refreshes the OAuth tokens), or, where no browser can open, with a Bitquery
   access token,
   `hermes mcp add bitquery --url https://mcp.bitquery.io/mcp --auth header --connect-timeout 300`
-  (Hermes keeps it as MCP_BITQUERY_API_KEY in the profile's .env and sends it as a Bearer header).
+  (Quanty keeps it as MCP_BITQUERY_API_KEY in the profile's .env and sends it as a Bearer header).
   The bundled mcp.json alone yields 401.
 maintainer: bitquery
 tier: community

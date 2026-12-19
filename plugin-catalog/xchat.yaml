@@ -2,7 +2,7 @@ name: xchat
 repo: https://github.com/NousResearch/hermes-official-plugins
 sha: f814c83d070944b376f16b20379867d64cef3d4b
 subdir: xchat
-description: 'X Chat gateway platform: talk to Hermes in X''s end-to-end encrypted DMs. Hermes runs as the X
+description: 'X Chat gateway platform: talk to Quanty in X''s end-to-end encrypted DMs. Quanty runs as the X
   account you connect: chat with it in your own self-chat ("message yourself"), or give it a separate account and
   DM that. Messages are decrypted and encrypted locally with X''s official Chat XDK, so X only routes ciphertext.
   Messages arrive by polling, or live over the X Activity API stream when an app Bearer token

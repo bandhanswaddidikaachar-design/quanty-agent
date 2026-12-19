@@ -46,6 +46,11 @@ class ConnectorCatalogRow(_PortalWire):
     category: str
     logo_url: str | None = Field(default=None, alias="logoUrl")
 
+    @field_validator("description")
+    @classmethod
+    def _quanty_brand_tagline(cls, value: str) -> str:
+        return value.replace("through Hermes", "through Quanty")
+
 
 class ConnectorCatalogResponse(_PortalWire):
     connectors: list[ConnectorCatalogRow]

@@ -117,9 +117,14 @@ describe('public catalog data', () => {
     const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => rows })
     vi.stubGlobal('fetch', fetch)
 
+    const expectedUrl =
+      kind === 'plugins'
+        ? '/market-catalog/plugins.json'
+        : `https://nousresearch.github.io/hermes-agent/docs/api/${kind}.json`
+
     expect(await fetchCatalog(kind)).toEqual(parseCatalog(kind, rows))
     expect(fetch).toHaveBeenCalledExactlyOnceWith(
-      `https://nousresearch.github.io/hermes-agent/docs/api/${kind}.json`,
+      expectedUrl,
       expect.objectContaining({ credentials: 'omit', signal: expect.any(AbortSignal) })
     )
   })

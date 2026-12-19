@@ -4,7 +4,7 @@ sha: 'f539a07961a3703fdc827e312be05c409f862bad'
 version: "0.2.0"
 title: ShapeRotator — part and assembly design in real CAD
 description: >-
-  Parametric part and assembly design for Hermes in a real CAD program. One toolset drives FreeCAD (headless,
+  Parametric part and assembly design for Quanty in a real CAD program. One toolset drives FreeCAD (headless,
   cross-platform) or Autodesk Inventor (Windows, COM); every feature reports a volume/topology delta;
   FEA (FreeCAD FEM + Gmsh + CalculiX) reports equilibrium, mesh convergence and an AS/NZS-aware yield
   safety factor, and a design sweep finds the lightest part meeting a target SF; drawings on both backends
@@ -19,7 +19,7 @@ description: >-
   Windows, can drive Autodesk Inventor over COM; cad_python runs Python inside the CAD app only after
   the user approves each call; reads files the user names; writes models, renders, FEA folders and exports
   in the session's job folder, and any write outside it (a save over a file opened from elsewhere, changed
-  parts an assembly save also writes) goes through a Hermes approval prompt naming the path, enforced by
+  parts an assembly save also writes) goes through a Quanty approval prompt naming the path, enforced by
   inventor-forge at each write (Inventor's own stress-analysis reports and solver scratch go to its working
   folders); Inventor runs as a separate instance per chat, closed when the chat ends (left open and shown if it
   has unsaved work); child processes (FreeCAD worker, MCP servers, headless

@@ -16,7 +16,7 @@ platforms: [linux, macos, windows]
 known_issues:
   - "8 actions per receipt (the circuit's slot count); longer sessions need several attestations"
   - "single-party trusted setup, development-grade, not a ceremony"
-  - "the ledger is agent-authored: a tool call made outside Hermes is not recorded"
+  - "the ledger is agent-authored: a tool call made outside Quanty is not recorded"
 capabilities:
   provides_tools:
     - zkagent_status

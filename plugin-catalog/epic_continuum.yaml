@@ -7,7 +7,7 @@ version: "0.4.0"
 description: >-
   Remember selected notes across turns. Saves marked messages to a local, unencrypted
   store and adds bounded excerpts to later requests to the selected model. Full-turn
-  capture and cross-session sharing are optional. Processes queued work when Hermes is idle.
+  capture and cross-session sharing are optional. Processes queued work when Quanty is idle.
 maintainer: BluntforceRiot
 tier: community
 category: tools

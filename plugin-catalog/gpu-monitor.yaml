@@ -4,7 +4,7 @@ repo: https://github.com/Lazzdaycod/hermes-lang-it
 sha: 77e4eadbe49c0dfb59c084b567380208b96fe97d
 subdir: plugins/gpu-monitor
 description: >-
-  Live GPU utilization, dedicated VRAM and temperature chip in the Hermes Desktop
+  Live GPU utilization, dedicated VRAM and temperature chip in the Quanty Desktop
   status bar, read from Windows performance counters (PDH) and the D3DKMT
   adapter query. Click the chip (or run the palette command) for the busiest GPU
   engines; the get_gpu_usage agent tool returns the same snapshot as JSON.

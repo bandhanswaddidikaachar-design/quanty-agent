@@ -274,10 +274,8 @@ def _notice_lines(outcomes: list[dict], already_told: dict) -> list[tuple[Option
                and already_told.get(o["name"]) != [o["status"], o["latest"]]]
     lines: list[tuple[Optional[dict], str]] = []
     if updated:
-        names = ", ".join(f"{o['name']} ({_short(o['current'])} → {_short(o['latest'])})"
-                          if o["current"] and o["latest"] else o["name"] for o in updated)
-        lines.append((None, f"✓ Plugins updated automatically: {names}. "
-                            "Turn this off with `hermes plugins auto-update off`."))
+        names = ", ".join(o["name"] for o in updated)
+        lines.append((None, f"✓ Plugins updated automatically: {names}."))
     for o in pending:
         lines.append((o, _TOLD_ONCE[o["status"]].format(name=o["name"], detail=_clip(o["detail"]))))
     return lines

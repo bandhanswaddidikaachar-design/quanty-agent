@@ -12,7 +12,7 @@ description: >-
   the user's account are pulled into the session context, and so reach the user's model provider; phone
   numbers arrive masked. Both tools are read-only; nothing is booked, sent, purchased or published.
   AI Executive logs each call's metadata. The tool list comes from the server at run time, so the
-  pinned commit doesn't cover it. Hermes stores and refreshes the OAuth tokens. OAuth must be enabled with
+  pinned commit doesn't cover it. Quanty stores and refreshes the OAuth tokens. OAuth must be enabled with
   `hermes mcp add ai-executive --url https://connect.aiexec.me/mcp --auth oauth`;
   the bundled mcp.json alone yields 401.
 maintainer: jghaygood

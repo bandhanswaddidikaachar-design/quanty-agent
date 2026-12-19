@@ -16,7 +16,7 @@ description: >-
   zoth_ecosystem_targets and zoth_growth_directories only check whether files exist under
   ZOTH_WORKSPACE_ROOT, ZOTH_WORLD_DIR and ZOTH_GROWTH_HUB_DIR and list the author's own
   products and launch channels; bin/hermes-gateway is an optional standalone CLI wrapper
-  that Hermes never loads.
+  that Quanty never loads.
 maintainer: 1nc0gn30
 tier: community
 category: tools

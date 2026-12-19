@@ -2,9 +2,9 @@ name: spotify
 repo: https://github.com/NousResearch/hermes-official-plugins
 sha: f814c83d070944b376f16b20379867d64cef3d4b
 subdir: spotify
-description: 'Spotify for Hermes: seven tools (playback, devices, queue, search, playlists, albums,
+description: 'Spotify for Quanty: seven tools (playback, devices, queue, search, playlists, albums,
   library) over the Spotify Web API, plus `hermes spotify login|status|logout` (loopback PKCE with your
-  own Spotify developer app; Premium needed for playback control). Formerly built into Hermes core;
+  own Spotify developer app; Premium needed for playback control). Formerly built into Quanty core;
   existing users are migrated automatically.'
 maintainer: NousResearch
 tier: official

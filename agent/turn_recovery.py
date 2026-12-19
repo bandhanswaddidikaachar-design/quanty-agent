@@ -1514,6 +1514,18 @@ def free_tier_cooldown_ends_turn(agent: Any, api_error: Exception, base_url: Any
     return cooldown is not None and cooldown > LIVE_RETRY_WAIT_CAP_S
 
 
+def long_limit_cooldown_ends_turn(agent: Any, api_error: Exception) -> bool:
+    """An attended session does not sit through a multi-minute rate-limit window (e.g. the
+    upstream daily quota): end the attempt cycle now so the structured error card names the
+    reset time with a Retry instead of stalling the turn behind a 600s backoff."""
+    from agent.retry_utils import LIVE_RETRY_WAIT_CAP_S
+    from agent.session_source import is_attended
+    if not is_attended(agent):
+        return False
+    resets_at = limit_reset_epoch(agent, api_error)
+    return resets_at is not None and resets_at - time.time() > LIVE_RETRY_WAIT_CAP_S
+
+
 def validate_response_shape(agent: Any, response: Any) -> tuple[bool, list[str]]:
     """Validate the raw provider response via the transport; ``(response_invalid,
     error_details)``. A Codex ``failed``/``cancelled`` status (e.g. quota exhaustion) is

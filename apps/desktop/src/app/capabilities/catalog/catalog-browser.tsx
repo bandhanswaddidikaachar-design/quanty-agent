@@ -46,7 +46,7 @@ import { agentCatalogSections, agentCatalogTags, AVAILABLE_PREVIEW } from './age
 import { CatalogAddButton } from './catalog-add-button'
 import { CatalogAlert } from './catalog-alert'
 import { CatalogCard, type CatalogCardVariant } from './catalog-card'
-import { type CatalogEntry, type CatalogKind, useCatalog } from './catalog-data'
+import { catalogDisplayName, type CatalogEntry, type CatalogKind, useCatalog } from './catalog-data'
 import { CatalogDetail } from './catalog-detail'
 import { CatalogDetailDialog } from './catalog-detail-dialog'
 import { CatalogDiscovery } from './catalog-discovery'
@@ -270,7 +270,7 @@ function CatalogEntryInstall({
       installed={installed}
       installing={installing}
       labeled={labeled}
-      name={entry.name}
+      name={catalogDisplayName(entry)}
       onInstall={onInstall}
     />
   )
@@ -1023,7 +1023,7 @@ function AgentCatalog({
                 description={entry.description}
                 entryId={entry.id}
                 key={entry.id}
-                name={entry.name}
+                name={catalogDisplayName(entry)}
                 onOpen={() => open(entry)}
                 tags={agentCatalogTags(kind, entry)}
               />

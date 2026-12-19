@@ -2,15 +2,15 @@ name: google-meet
 repo: https://github.com/NousResearch/hermes-official-plugins
 sha: a2cd37a61a887b9f82125be046bb7e096e349610
 subdir: google-meet
-description: 'Google Meet for Hermes: the agent joins a meet.google.com call you give it (meet_join),
+description: 'Google Meet for Quanty: the agent joins a meet.google.com call you give it (meet_join),
   scrapes live captions into a transcript (meet_status, meet_transcript), can speak in the call in
   realtime mode (meet_say), leaves (meet_leave), and can run a transcribe-only bot on another machine
   through a remote node; `hermes meet setup|install|auth|join|node`. Explicit by design: it only joins
   URLs passed in, with no calendar scanning or auto-dial.
   The bot stays past the turn that joined it and leaves on its own when the call ends, it is removed,
-  or everyone else has left. Formerly built into Hermes core; existing users
+  or everyone else has left. Formerly built into Quanty core; existing users
   are migrated automatically. Disclosure: Python dependencies playwright and websockets; `hermes meet
-  install` downloads Chromium through Hermes and, with --realtime, asks before running apt-get or brew
+  install` downloads Chromium through Quanty and, with --realtime, asks before running apt-get or brew
   for audio tools. The bot opens the Meet URL in headless Chromium, so Google Meet receives the guest
   name; the bot turns Chromium''s fake camera off, and in transcribe mode the fake microphone too, so the
   call sees no video and hears nothing; `hermes meet

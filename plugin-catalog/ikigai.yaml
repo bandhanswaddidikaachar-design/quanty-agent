@@ -3,7 +3,7 @@ repo: https://github.com/Pierrem57/hermes-ikigai
 sha: 59f405f8b98c2f0ecb4a29fe90322c76ea47ce95
 description: >-
   Getting-to-know-you interview and periodic check-ins that build a detailed, sourced picture of
-  the person using Hermes. 76 questions in 11 modules with a 12-question express path (English and
+  the person using Quanty. 76 questions in 11 modules with a 12-question express path (English and
   French). The interview runs itself: a pre_llm_call hook consumes each answer and returns the next
   question, so no model call is spent on it and a reply cannot drift into another topic. Every answer
   is stored locally with the user's exact words and a source tag (declared, inferred, corrected);

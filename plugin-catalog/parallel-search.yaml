@@ -4,7 +4,7 @@ sha: "872e6c95da3a668dd44081da3ec587daeacf7270"
 description: >-
   Free web search, page fetching, and other web tools through Parallel's hosted
   MCP, with a setup skill bundled. No account or API key required. Tool inputs
-  are sent to Parallel. Adds direct MCP tools alongside Hermes's native web providers.
+  are sent to Parallel. Adds direct MCP tools alongside Quanty's native web providers.
 maintainer: georgeatparallel
 tier: community
 category: web

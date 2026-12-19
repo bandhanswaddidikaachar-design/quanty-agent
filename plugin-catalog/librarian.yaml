@@ -22,5 +22,5 @@ capabilities:
   requires_env:
     - LIBRARIAN_AGENT_TOKEN
 known_issues:
-  - Requires a running Librarian server (local or remote). Run `hermes memory setup` after installation to select `librarian` and enter your `/mcp` endpoint URL, and set `LIBRARIAN_AGENT_TOKEN` in your Hermes profile environment.
+  - Requires a running Librarian server (local or remote). Run `hermes memory setup` after installation to select `librarian` and enter your `/mcp` endpoint URL, and set `LIBRARIAN_AGENT_TOKEN` in your Quanty profile environment.
   - To enable the optional `/librarian-handoff`, `/takeover`, and `/toggle-private` slash commands in addition to the memory provider, also run `hermes plugins enable librarian`.

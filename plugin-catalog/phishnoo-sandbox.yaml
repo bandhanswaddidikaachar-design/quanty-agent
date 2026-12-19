@@ -3,7 +3,7 @@ title: Phishnoo Sandbox
 repo: https://github.com/PangPang83/phishnoo-skills
 sha: c1f6a5240769106f62925833dfa86beb21387e65
 subdir: hermes
-description: "Explore synthetic security awareness metrics and file example threat reports. Disclosure: tool requests and the operator-issued sandbox key go to the hosted Phishnoo MCP server. Hermes gates write-capable calls for approval."
+description: "Explore synthetic security awareness metrics and file example threat reports. Disclosure: tool requests and the operator-issued sandbox key go to the hosted Phishnoo MCP server. Quanty gates write-capable calls for approval."
 maintainer: PangPang83
 tier: community
 category: tools

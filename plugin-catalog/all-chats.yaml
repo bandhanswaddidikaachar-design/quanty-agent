@@ -3,7 +3,7 @@ title: All Chats
 repo: https://github.com/werguit/hermes-all-chats
 sha: "dc862d7caa7c3c91366659d7ad3e8f37dbac30a4"
 description: >-
-  Flat, cross-agent chat list for the Hermes Desktop redesign: every chat from
+  Flat, cross-agent chat list for the Quanty Desktop redesign: every chat from
   every profile in one list ordered by last activity, with search, day dividers
   and one-click open on the owning agent.
 maintainer: werguit

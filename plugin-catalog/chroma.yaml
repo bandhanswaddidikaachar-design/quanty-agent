@@ -4,11 +4,11 @@ subdir: chroma
 sha: c4c23825b3b85ec1466c9ebaa22f73ee1b43bc86
 title: Chroma
 description: >-
-  Browse, import and manage 94 Hermes skins from a Desktop pane: filter by pack,
+  Browse, import and manage 94 Quanty skins from a Desktop pane: filter by pack,
   colour family or gallery, import TweakCN, VS Code, Base16 and Windows Terminal
   themes, edit a skin's palette, and apply it to this profile or everywhere.
   Optionally mints real gateway skins so the CLI and every connected Desktop
-  follow the change. Applies themes only by hand-off to Hermes Desktop's own
+  follow the change. Applies themes only by hand-off to Quanty Desktop's own
   ThemeProvider: the plugin paints no CSS token, sets no native-chrome hook and
   writes no boot key. Disclosure — one outbound GET to https://tweakcn.com/r/themes/<name>.json,
   only when a preset is imported, with no credential, cookie or auth header,

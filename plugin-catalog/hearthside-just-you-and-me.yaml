@@ -5,7 +5,7 @@ sha: "b1bd819eb8d011330f52770cb0dfdd4482aa2d89"
 subdir: lite/hearthside-just-you-and-me
 version: "1.0.0"
 description: >-
-  A shared room with Nori, a focus garden, focus timers, and study decks for Hermes Desktop.
+  A shared room with Nori, a focus garden, focus timers, and study decks for Quanty Desktop.
   Disclosure — optional weather and city search use Open-Meteo; study imports, exports,
   and backups read or write user-selected local paths. Collections stay profile-scoped;
   explicitly loaded owned project documents may enter the configured model's context.

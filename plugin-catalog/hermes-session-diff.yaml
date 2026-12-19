@@ -1,7 +1,7 @@
 name: hermes-session-diff
 repo: https://github.com/Adolanium/hermes-session-diff
 sha: 96e99f52b0754b387930a2f96feb5a873a069168
-description: Persistent session file diffs, run comparisons, and individual edit history in Hermes Desktop.
+description: Persistent session file diffs, run comparisons, and individual edit history in Quanty Desktop.
 maintainer: Adolanium
 tier: community
 category: desktop

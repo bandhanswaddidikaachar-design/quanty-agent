@@ -1,10 +1,10 @@
 name: hermes-busy-aura
-title: Hermes Busy Aura
+title: Quanty Busy Aura
 repo: https://github.com/shengqiqwq-spec/hermes-aura-plugins
 sha: 224436ac85ea32d7a5fd6edc4d753b0b0ade9695
 subdir: hermes-busy-aura
 description: >-
-  Light border around the Hermes Desktop window whenever any conversation is running a turn:
+  Light border around the Quanty Desktop window whenever any conversation is running a turn:
   four fish-shaped rails, one per edge and each half the length of that edge, circle the frame
   clockwise with the whitish head leading while the body fades out behind it. Body colour runs a
   round trip through deep blue, purple, red, orange-yellow and bright yellow and retraces the same

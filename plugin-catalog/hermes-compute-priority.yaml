@@ -3,7 +3,7 @@ repo: https://github.com/atostivint/hermes-compute-priority
 sha: 2a1cc9acf552dbb7ba9cf54fb8d05b461883ca39
 version: "0.3.2"
 description: >-
-  Keeps the Hermes process that serves a connection ahead of the isolated turn workers it
+  Keeps the Quanty process that serves a connection ahead of the isolated turn workers it
   spawns: every `tui_gateway.compute_host` worker owned by the same user is deprioritised
   within two seconds of appearing - niceness +10 by default on Linux and macOS, the
   BELOW_NORMAL or IDLE priority class on Windows - and nothing else is touched unless extra

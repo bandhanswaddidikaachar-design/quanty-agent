@@ -3,7 +3,7 @@ title: Helve
 repo: https://github.com/helve-dev/hermes-plugin
 sha: d7298e1d3211b98893bb5cf74d3de92c926f6b18
 description: >-
-  Connect Hermes Agent to 330+ third-party APIs across 260+ providers (web
+  Connect Quanty Agent to 330+ third-party APIs across 260+ providers (web
   search, page extraction, audio transcription, SEC filings, GitHub, LLMs, and
   more) with one prepaid balance at 0% markup ($1 free credit ≈ 1,000 Serper
   searches or 1,000 Exa scrapes), deterministic spend_limit_usd caps, and $0

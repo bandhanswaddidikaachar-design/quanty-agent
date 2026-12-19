@@ -5,7 +5,7 @@ sha: 2db2bb6ad472bdebedc57f90bf59e41bea703697
 subdir: hermes
 version: "1.0.0"
 description: >-
-  Your own WhatsApp in Hermes through Kaption's hosted MCP server (Streamable HTTP, OAuth 2.1 with PKCE and
+  Your own WhatsApp in Quanty through Kaption's hosted MCP server (Streamable HTTP, OAuth 2.1 with PKCE and
   dynamic client registration): search chats, contacts and groups, read voice-note transcripts, summarize a
   conversation, set reminders, manage labels, lists and notes, list call recordings, schedule messages, and send
   a message from the user's computer after they confirm it. Bundles the kaption-whatsapp skill. Portable Agent
@@ -14,7 +14,7 @@ description: >-
   code sent on WhatsApp, and is relayed to the Kaption extension or desktop app on the user's computer, which
   must be running. The relay does not store messages; what the tools return (messages, transcripts, contact
   names) enters the session and reaches the user's model provider. The package marks the server untrusted, so
-  Hermes asks before every write-capable tool and refuses them in unattended runs. The tool list comes from the
+  Quanty asks before every write-capable tool and refuses them in unattended runs. The tool list comes from the
   server at run time and is not covered by the pinned sha. OAuth must be enabled with
   `hermes mcp add kaption --url https://mcp.kaptionai.com/mcp --auth oauth --connect-timeout 300`;
   the bundled mcp.json alone yields 401. Follow it with `hermes config set mcp_servers.kaption.trust untrusted`:

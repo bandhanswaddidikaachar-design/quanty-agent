@@ -9,7 +9,7 @@ description: >-
   registers one model provider profile at import and nothing else (no tools, hooks, middleware,
   shell commands, background processes, or self-updating code). Prompts, conversation history,
   tool definitions, tool results, attached images, and UNCENSOREDLABS_API_KEY are sent through
-  Hermes' client to https://uncensoredlabs.dev/v1 (or UNCENSOREDLABS_BASE_URL if set). Per
+  Quanty' client to https://uncensoredlabs.dev/v1 (or UNCENSOREDLABS_BASE_URL if set). Per
   https://uncensoredlabs.dev/privacy, prompt and response content is not stored, logged, or used
   for training, and paid accounts support Stealth Mode for zero request-metadata retention. Usage
   is billed per token from prepaid credits (with a $0.10 no-card signup credit); the plugin

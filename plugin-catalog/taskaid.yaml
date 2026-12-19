@@ -8,7 +8,7 @@ description: >-
   hosted MCP server (Streamable HTTP at https://taskaid.ai/mcp, OAuth sign-in in the browser, no
   API key). Portable Agent Plugins v1 package (plugin.json + mcp.json), configuration only.
   Disclosure — hosted-only connector with no local code: every tool call goes to taskaid.ai,
-  signed in as the user, and Hermes stores the OAuth tokens. Taskaid is a paid service: signing up
+  signed in as the user, and Quanty stores the OAuth tokens. Taskaid is a paid service: signing up
   starts a 15-day trial with a card on file, then $10 a month. Tasks, notes, lists and plans a call
   reads enter the session context, so they reach the user's model provider. The save_task,
   save_list and save_plan tools create and update the user's tasks, lists and plans. The tool list

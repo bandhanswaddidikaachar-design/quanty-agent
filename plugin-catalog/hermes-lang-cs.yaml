@@ -3,7 +3,7 @@ repo: https://github.com/ostravajih/hermes-lang-cs
 sha: 73de3605f8de2fa9b7922bdc87e0ed47b8408388
 title: Czech (Čeština) Language Pack
 description: >-
-  Czech (Čeština) language pack for Hermes Agent covering all four surfaces the Desktop renders — core
+  Czech (Čeština) language pack for Quanty Agent covering all four surfaces the Desktop renders — core
   CLI/gateway/platforms (3,586/3,586 keys), the Ink TUI (1,462 of 1,465) and the Desktop app (7,296 keys).
   That Desktop count includes the redesigned shell's own copy, which lives in per-module dictionaries
   rather than the catalog and is translated through the pack's `redesign.<namespace>.*` namespace: 1,171
@@ -19,7 +19,7 @@ description: >-
   locales/, no network, no dependencies. Disclosure — an `__init__.py` whose `register()` is a no-op is
   included so the Desktop "Install from Git" flow accepts the pack (#138118); registering the pack never
   changes display.language, the user opts in via `hermes config set display.language cs`. Česká
-  lokalizace rozhraní Hermes Agent.
+  lokalizace rozhraní Quanty Agent.
 maintainer: ostravajih
 tier: community
 category: general

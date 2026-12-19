@@ -3,7 +3,7 @@ title: Rapid-MLX
 repo: https://github.com/raullenchai/hermes-plugin-rapid-mlx
 sha: 0287a4482bc18ae81d6308330ceb40f26b6e5d23
 description: >-
-  Managed Rapid-MLX runtime and model library for Hermes Desktop/CLI on Apple Silicon.
+  Managed Rapid-MLX runtime and model library for Quanty Desktop/CLI on Apple Silicon.
   Derived from omlx. Disclosure — explicit setup installs Rapid-MLX 1.0.2 and
   SHA-256-locked PyPI wheels in HERMES_HOME/plugin-data/rapid-mlx using an existing
   Python 3.12; runs a long-running authenticated 127.0.0.1 server; invokes
@@ -24,7 +24,7 @@ readme: true
 known_issues:
   - Requires macOS 15+ on Apple Silicon and existing Python 3.12 on the inference host.
   - The provider needs in-process execution; strict plugin-host isolation is unsupported.
-  - One model at a time; use the owning Hermes process to stop or switch its server.
+  - One model at a time; use the owning Quanty process to stop or switch its server.
   - Pull progress is indeterminate; native logs are available, with cancellation and cache reuse.
   - Model removal forgets the library record only; shared Hugging Face files are retained.
 capabilities:

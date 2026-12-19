@@ -8,7 +8,7 @@ description: >-
   probes can read files or SQLite and run HTTP GET, Git, SSH or a configured local judge.
   The gate snapshots and may restore skills and writes rollback notices to a local outbox.
   Only the owner-run checker can post to Kanban. Model-stated probes cannot select executables.
-  The gate imports Hermes's private skill resolver without overriding it. See README disclosures.
+  The gate imports Quanty's private skill resolver without overriding it. See README disclosures.
 maintainer: Deploy Axiom
 tier: community
 category: automation
@@ -29,4 +29,4 @@ capabilities:
   requires_env: []
 known_issues:
   - "Observer tools register only with tools enabled. The skill-edit gate is on when the plugin is enabled unless turned off separately."
-  - "A Hermes release that changes its private skill resolver may affect the skill gate; the README explains the fallback."
+  - "A Quanty release that changes its private skill resolver may affect the skill gate; the README explains the fallback."

@@ -17,7 +17,7 @@ description: >-
   Disclosure — reads, read-only, the design files, include directories, project
   file and SDC files you name, plus every file the sources `include and every
   existing file a string literal names (memory files for $readmemh); each is
-  checked against Hermes' read denylist and a 64 MiB size limit before Yosys
+  checked against Quanty' read denylist and a 64 MiB size limit before Yosys
   starts. Yosys always runs as the yowasp-yosys WebAssembly build (never a
   native yosys) through the current Python interpreter, as a subprocess with a
   minimal environment, no stdin and a 10-minute budget, and it can see only a

@@ -4,8 +4,8 @@ sha: 533b8e1b36c1c061be65107a3aee07d2df00a21f
 subdir: plugin
 description: >-
   Browser tools for a self-hosted ByparrPlus instance. `byparr_exec` runs model-written
-  Python with Playwright through Hermes `execute_code` on the configured terminal backend,
-  with its approval checks, a reduced environment and no nested Hermes tools. Requires
+  Python with Playwright through Quanty `execute_code` on the configured terminal backend,
+  with its approval checks, a reduced environment and no nested Quanty tools. Requires
   the code_execution toolset and playwright==1.61.0 in the execution environment.
   The screenshot helper writes only to private backend temporary directories. Raw Python
   retains backend filesystem and network permissions; local mode is not a sandbox.

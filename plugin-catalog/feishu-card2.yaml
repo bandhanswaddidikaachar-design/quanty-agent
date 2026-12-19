@@ -2,7 +2,7 @@ name: feishu-card2
 repo: https://github.com/HateYouLittle/hermes-feishu-card2
 sha: aa8e8d1a4891920bee0ad7eaa7a905c889f44f82
 title: Feishu Card 2.0
-description: "Feishu/Lark Card JSON 2.0 and CardKit v1 streaming gateway platform adapter (`feishu_card2`) for Hermes Agent, with typewriter streaming, on-demand collapsible thinking and tool timelines, synchronous approval/clarify/model-picker interactive cards, and budget-aware markdown rollover. Disclosure — opens a background lark-oapi WebSocket listener and persistent HTTPS connections to open.feishu.cn or open.larksuite.com (or a configured domain), reads its FEISHU_CARD2_* credentials through Hermes' secret scope, downloads inbound media and uploads reply attachments, and runs in-process as a platform adapter; no telemetry or self-updating code."
+description: "Feishu/Lark Card JSON 2.0 and CardKit v1 streaming gateway platform adapter (`feishu_card2`) for Quanty Agent, with typewriter streaming, on-demand collapsible thinking and tool timelines, synchronous approval/clarify/model-picker interactive cards, and budget-aware markdown rollover. Disclosure — opens a background lark-oapi WebSocket listener and persistent HTTPS connections to open.feishu.cn or open.larksuite.com (or a configured domain), reads its FEISHU_CARD2_* credentials through Quanty' secret scope, downloads inbound media and uploads reply attachments, and runs in-process as a platform adapter; no telemetry or self-updating code."
 maintainer: HateYouLittle
 tier: community
 category: platform

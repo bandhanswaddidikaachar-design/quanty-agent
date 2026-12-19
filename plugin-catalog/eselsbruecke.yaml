@@ -2,7 +2,7 @@ name: eselsbruecke
 title: Eselsbrücke
 repo: https://github.com/studioluftbruecke/hermes-eselsbruecke
 sha: f8562c935ba4bea1807a11435728cad2e71ccae3
-description: "A helper toolbox for Hermes with tools you switch on and off: a today pad, a pomodoro, a billable time log, a formatter, a colour picker and small tools, which your agent can call for exact answers. Disclosure — local files only, no credentials, no telemetry. The optional \"Alerts while Desktop is closed\" switch (off by default) writes `scripts/eselsbruecke_alerts.py` into your Hermes profile and adds a no-model Hermes job, `eselsbruecke-alerts`, that runs every minute and delivers due timer and reminder alerts to all of the profile's home channels. Desktop clicks that set up that job or make a pad line into a Kanban card run Hermes' own CLI for the profile (`hermes -p <profile> cron list|create|remove`, `kanban create --json`) as an argument list, without a shell."
+description: "A helper toolbox for Quanty with tools you switch on and off: a today pad, a pomodoro, a billable time log, a formatter, a colour picker and small tools, which your agent can call for exact answers. Disclosure — local files only, no credentials, no telemetry. The optional \"Alerts while Desktop is closed\" switch (off by default) writes `scripts/eselsbruecke_alerts.py` into your Quanty profile and adds a no-model Quanty job, `eselsbruecke-alerts`, that runs every minute and delivers due timer and reminder alerts to all of the profile's home channels. Desktop clicks that set up that job or make a pad line into a Kanban card run Quanty' own CLI for the profile (`hermes -p <profile> cron list|create|remove`, `kanban create --json`) as an argument list, without a shell."
 maintainer: studioluftbruecke
 tier: community
 category: desktop
@@ -19,7 +19,7 @@ screenshots:
 readme: true
 platforms: [linux, macos]
 known_issues:
-  - "With Hermes on a server, install the plugin on the Desktop computer too, on the same version: Desktop loads the Eselsbrücke page from its own computer."
+  - "With Quanty on a server, install the plugin on the Desktop computer too, on the same version: Desktop loads the Eselsbrücke page from its own computer."
 capabilities:
   provides_tools:
     - eselsbruecke_toolbox

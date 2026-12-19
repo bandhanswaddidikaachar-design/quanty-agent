@@ -3,7 +3,7 @@ title: Session Status
 repo: https://github.com/wywxys/hermes-session-status
 sha: 86c88276d16bcb3858bf6deb89ef42dbc41618aa
 description: >-
-  Right-rail session status and conversation materials panel for Hermes Desktop
+  Right-rail session status and conversation materials panel for Quanty Desktop
   (9 bundled desktop locales). Shows live context window usage, 7-category
   breakdown, context files, artifacts, and touched files, web links, skills,
   shell commands, and tool counts. Disclosure — records touched paths, URLs,

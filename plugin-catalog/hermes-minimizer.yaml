@@ -2,7 +2,7 @@ name: hermes-minimizer
 title: Minimizer
 repo: https://github.com/nosliwhtes/hermes-minimizer
 sha: b5e58fc55df926400d4b9f8c9df43c4ee1963505
-description: "YAGNI coding and code-review guidance for Hermes: reduce over-engineering, reuse existing behavior, and preserve requirements. Standard and compact presets, plus a read-only /minimizer command."
+description: "YAGNI coding and code-review guidance for Quanty: reduce over-engineering, reuse existing behavior, and preserve requirements. Standard and compact presets, plus a read-only /minimizer command."
 maintainer: nosliwhtes
 tier: community
 category: general

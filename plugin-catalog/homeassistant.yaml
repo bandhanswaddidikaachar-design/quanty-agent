@@ -4,7 +4,7 @@ sha: a2cd37a61a887b9f82125be046bb7e096e349610
 subdir: homeassistant
 description: 'Home Assistant gateway platform (state-change events in, persistent notifications and cron notify
   delivery out) plus the homeassistant toolset (ha_list_entities, ha_get_state, ha_list_services, ha_call_service).
-  Formerly built into Hermes core; existing users are migrated automatically.'
+  Formerly built into Quanty core; existing users are migrated automatically.'
 maintainer: NousResearch
 tier: official
 category: platform

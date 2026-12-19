@@ -18,7 +18,7 @@ description: >-
   only: no network, no credentials, no subprocess (never runs git or a package
   manager), no third-party dependencies, no self-update.
   Disclosure: reads the local lockfile paths you pass it (read-only), only
-  regular files, and honours Hermes' core read denylist.
+  regular files, and honours Quanty' core read denylist.
 maintainer: rodricksz4h5
 tier: community
 category: tools

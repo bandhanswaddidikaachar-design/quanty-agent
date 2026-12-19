@@ -13,7 +13,7 @@ readme: true
 description: >-
   Compare documents, inspect spreadsheets, and preview file organization in a configured workspace.
   An optional bridge reads pinned references, window-layer information, and active file metadata
-  from ZhiDian Desktop through an operator-configured loopback port using a Hermes profile secret.
+  from ZhiDian Desktop through an operator-configured loopback port using a Quanty profile secret.
   File tools are read-only. The plugin sends no telemetry and makes no external network requests.
 capabilities:
   provides_tools:

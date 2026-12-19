@@ -1,9 +1,9 @@
 name: hermes-attention
-title: Hermes Attention
+title: Quanty Attention
 repo: https://github.com/xraysight/hermes-attention
 sha: d2b16908ce5277f249338fa15908d47d2144ea3b
 subdir: ""
-description: "Repeating desktop alerts for pending approvals and questions, with sound signals, custom audio and optional cached speech. Disclosure — Optional speech generation sends the alert phrase you type (never conversation content) to your configured Hermes TTS provider, or to Microsoft Edge TTS when you pick a specific language, and may incur provider charges."
+description: "Repeating desktop alerts for pending approvals and questions, with sound signals, custom audio and optional cached speech. Disclosure — Optional speech generation sends the alert phrase you type (never conversation content) to your configured Quanty TTS provider, or to Microsoft Edge TTS when you pick a specific language, and may incur provider charges."
 maintainer: xraysight
 tier: community
 category: desktop
@@ -18,7 +18,7 @@ readme: true
 platforms: []
 known_issues:
   - "End-to-end Desktop playback was verified on Windows; macOS/Linux playback has not been verified end to end."
-  - "Automatic TTS uses a Hermes internal helper and may need adjustment after host updates; explicit language selection uses Edge TTS."
+  - "Automatic TTS uses a Quanty internal helper and may need adjustment after host updates; explicit language selection uses Edge TTS."
   - "Optional TTS sends the entered text to the configured provider or Microsoft Edge TTS and may incur provider charges."
 capabilities:
   provides_tools: []

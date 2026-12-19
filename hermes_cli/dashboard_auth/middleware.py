@@ -18,11 +18,13 @@ from typing import Awaitable, Callable
 from urllib.parse import quote
 
 from fastapi import Request
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from hermes_cli import webapp_sign_in
 from hermes_cli.dashboard_auth import get_provider
+from hermes_cli.dashboard_auth.allowlist import (
+    DENIED_MESSAGE, is_session_allowed, render_denied_html)
 from hermes_cli.dashboard_auth.audit import AuditEvent, audit_log
 from hermes_cli.dashboard_auth.base import ProviderError
 from hermes_cli.dashboard_auth.cookies import (
@@ -48,14 +50,17 @@ _GATE_PUBLIC_PREFIXES: tuple[str, ...] = (
     "/api/auth/providers", "/api/mcp/oauth/callback/",
     # A saved gateway's sign-in redirect: its one-use state is the credential (gateway_connections_oauth).
     "/webapp/gateway-connections/oauth/callback",
-    "/assets/", "/dashboard-plugins/", "/favicon.ico", "/ds-assets/", "/fonts/", "/fonts-terminal/")
+    "/assets/", "/market-catalog/", "/dashboard-plugins/", "/favicon.ico", "/ds-assets/", "/fonts/", "/fonts-terminal/")
 
 # Root files matched exactly. Browsers fetch the page icons without cookies (the Webapp's page icon and
 # home-screen icon are ``/apple-touch-icon.png``), so behind the gate they hit the sign-in redirect
 # and log an auto-SSO ``login_start`` with no sign-in behind it. The browser fetches the Webapp's
 # notification worker again for each update check, which a notification click can start long after
 # the sign-in expired; a redirect there fails the update and starts the same stray ``login_start``.
-_GATE_PUBLIC_FILES: frozenset[str] = frozenset({"/apple-touch-icon.png", "/notification-worker.js"})
+_GATE_PUBLIC_FILES: frozenset[str] = frozenset({
+    "/apple-touch-icon.png", "/icon.svg", "/icon-192.png", "/icon-512.png",
+    "/manifest.webmanifest", "/quantos-account.js", "/quantos-account.css",
+    "/notification-worker.js"})
 
 
 def _path_is_public(path: str) -> bool:
@@ -129,6 +134,31 @@ def _unauth_response(request: Request, *, reason: str) -> Response:
             {"error": "session_expired" if expired else "unauthenticated", "detail": "Unauthorized",
              "reason": reason, "login_url": login_url}, status_code=401)
     return RedirectResponse(url=login_url, status_code=302)
+
+
+def _allowlisted(session) -> bool:
+    """Owner allowlist check for interactive sign-ins; the operator's session-token provider is
+    not a QuantID sign-in and stays exempt."""
+    if getattr(session, "provider", "") == _SESSION_TOKEN_PROVIDER:
+        return True
+    return is_session_allowed(session)
+
+
+def _not_allowlisted_response(request: Request, session) -> Response:
+    """403 for a verified identity outside QUANTY_ALLOWED_EMAILS, clearing any session cookies."""
+    audit_log(AuditEvent.SESSION_REJECTED, provider=getattr(session, "provider", ""),
+              reason="not_allowlisted", user_id=getattr(session, "user_id", ""),
+              path=request.url.path, ip=_client_ip(request))
+    if request.url.path.startswith("/api/"):
+        response: Response = JSONResponse(
+            {"error": "forbidden", "detail": DENIED_MESSAGE, "reason": "not_allowlisted"},
+            status_code=403)
+    else:
+        response = HTMLResponse(render_denied_html(), status_code=403,
+                                headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
+    clear_session_cookies(response, prefix=prefix_from_request(request),
+                          gateway=webapp_sign_in.cookie_gateway(request))
+    return response
 
 
 def _auto_sso_response(request: Request) -> Response | None:
@@ -238,27 +268,32 @@ def peek_session(request: Request):
     bearer = _extract_bearer(request)
     if bearer:
         try:
-            return verify_bearer(request, bearer)
+            session = verify_bearer(request, bearer)
         except ProviderError:
             return None
+        return session if (session is None or _allowlisted(session)) else None
     gateway = webapp_sign_in.cookie_gateway(request)
     access_token, _rt = read_session_cookies(request, gateway)
     if not access_token and not _rt:
-        return _session_token_header_session(request)
+        session = _session_token_header_session(request)
+        return session if (session is None or _allowlisted(session)) else None
     if not access_token or (webapp_sign_in.applies(request) and not webapp_sign_in.check(request)):
         return None
     provider_hint = read_session_provider(request, gateway)
     try:
-        return _verify_access_token(
+        session = _verify_access_token(
             request, access_token=access_token, provider_hint=provider_hint, audit=False)
     except ProviderError:
         return None
+    return session if (session is None or _allowlisted(session)) else None
 
 
 async def _serve_refreshed(request: Request, call_next, new_session, provider: str) -> Response:
     """Serve the request under a just-rotated session and write the rotated cookies back. Writing
     the ROTATED RT is mandatory: Portal runs reuse detection, so replaying the stale RT would
     revoke the session."""
+    if not _allowlisted(new_session):
+        return _not_allowlisted_response(request, new_session)
     request.state.session = new_session
     response = await call_next(request)
     set_session_cookies(
@@ -311,6 +346,8 @@ async def _serve_bearer(request: Request, call_next: Callable[[Request], Awaitab
     except ProviderError as e:
         return unreachable_response(str(e))
     if bearer_session is not None:
+        if not _allowlisted(bearer_session):
+            return _not_allowlisted_response(request, bearer_session)
         request.state.session = bearer_session
         return await call_next(request)
     return _unauth_response(request, reason="invalid_or_expired_session")
@@ -394,6 +431,8 @@ async def gated_auth_middleware(
             return _session_expired_response(request)
         return await _serve_refreshed(request, call_next, *refreshed)
 
+    if not _allowlisted(session):
+        return _not_allowlisted_response(request, session)
     request.state.session = session
     response = await call_next(request)
     if not provider_hint and session.provider:

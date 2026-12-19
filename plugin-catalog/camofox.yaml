@@ -8,15 +8,15 @@ description: 'Camofox browser backend: browse with a self-hosted anti-detection 
   plus cookie import when CAMOFOX_API_KEY is set) in the `camofox` toolset, with `hermes camofox
   setup|status|signed-in` (signed-in: a read-only check of which cookie names a site still holds and
   when the first expires); existing CAMOFOX_* variables and browser.camofox settings carry over. Formerly built
-  into Hermes core; existing users are migrated automatically. Disclosure: one Python dependency
+  into Quanty core; existing users are migrated automatically. Disclosure: one Python dependency
   (requests). It talks only to the Camofox server at CAMOFOX_URL (e.g. http://localhost:9377, which you
   run yourself: Docker or `npm start`), sending CAMOFOX_API_KEY as a bearer token when set. Page text
   reaches only your model as tool output; browser_vision sends the screenshot to your configured
   auxiliary vision model. Snapshots mask values that look like secrets (API keys, tokens), but text typed
   into form fields, passwords included, shows up in snapshots. Oversized snapshots and screenshots are
-  written under the Hermes home (cache/web, browser_screenshots). Cookie import and signed-in refuse a plain-HTTP CAMOFOX_URL on a remote host. Cookie import reads Netscape
+  written under the Quanty home (cache/web, browser_screenshots). Cookie import and signed-in refuse a plain-HTTP CAMOFOX_URL on a remote host. Cookie import reads Netscape
   cookies.txt files only from browser.camofox.cookies_dir (default ~/.camofox/cookies). browser_vault fills
-  saved passwords on the Camofox tab (sent only to a loopback or HTTPS CAMOFOX_URL). Inert on Hermes
+  saved passwords on the Camofox tab (sent only to a loopback or HTTPS CAMOFOX_URL). Inert on Quanty
   cores that still bundle Camofox.'
 maintainer: NousResearch
 tier: official

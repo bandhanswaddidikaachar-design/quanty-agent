@@ -4,8 +4,8 @@ sha: 9af4e538baa56ed38b1f233ebc0c1c6be8415817
 title: Proof Finder
 description: >-
   Autonomous Lean 4 theorem proving, counterexample disproof, and multi-kernel
-  verification in Hermes Agent. Runs multi-round research and formalization
-  campaigns with a warm Lean LSP and a live radial proof graph in Hermes
+  verification in Quanty Agent. Runs multi-round research and formalization
+  campaigns with a warm Lean LSP and a live radial proof graph in Quanty
   Desktop.
 maintainer: NousResearch
 tier: official

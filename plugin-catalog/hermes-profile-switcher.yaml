@@ -24,7 +24,7 @@ screenshots:
 platforms: []
 onboarding: false
 known_issues:
-  - "Experimental Desktop UI plugin; source and isolated RPC checks on Hermes v0.23.3 and user-reported Windows smoke, not full Electron/OS/topology certification."
+  - "Experimental Desktop UI plugin; source and isolated RPC checks on Quanty v0.23.3 and user-reported Windows smoke, not full Electron/OS/topology certification."
   - "With a remote source active, unverified local profiles are hidden until the roster can confirm them. Retry after the local source recovers."
   - "Project inheritance requires a verified same-gateway single-folder checkout. Multi-folder/worktree/ambiguous structures are refused; another gateway opens without an inherited project."
   - "An unpersisted source draft requires live and transcript emptiness checks to agree and opens without inherited project context; unavailable or contradictory evidence refuses. The different-profile choice dialog is retained even when there is nothing to carry."

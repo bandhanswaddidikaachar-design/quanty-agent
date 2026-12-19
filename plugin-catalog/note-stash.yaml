@@ -1,7 +1,7 @@
 name: note-stash
 repo: https://github.com/freemanconsulting/hermes-note-stash
 sha: d68727ebd10b0d22a2c3a4f098e2a3387c62b6f9
-description: "Sticky notes and a code stash for Hermes Desktop: capture a thought, snippet or screenshot without interrupting the current turn, then send it to a session as the next prompt (queued until a running turn ends) or put it in the composer to edit first. Desktop-only, SDK-only: notes stay in the plugin's own data folder, no network calls."
+description: "Sticky notes and a code stash for Quanty Desktop: capture a thought, snippet or screenshot without interrupting the current turn, then send it to a session as the next prompt (queued until a running turn ends) or put it in the composer to edit first. Desktop-only, SDK-only: notes stay in the plugin's own data folder, no network calls."
 maintainer: freemanconsulting
 tier: community
 category: desktop

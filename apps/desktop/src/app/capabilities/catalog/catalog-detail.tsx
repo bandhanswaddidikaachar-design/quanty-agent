@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { usePortalShell } from '@/store/shell-variant'
 
 import { catalogIcon, CatalogImage } from './catalog-card'
-import { catalogAuthor, type CatalogEntry, type CatalogKind } from './catalog-data'
+import { catalogAuthor, type CatalogEntry, type CatalogKind, catalogDisplayName } from './catalog-data'
 import { CatalogDates, CatalogHeaderMeta, CatalogMetadata } from './catalog-metadata'
 
 interface CatalogDetailProps {
@@ -42,7 +42,7 @@ function CatalogDetailHeader({ entry, action, dialog }: { entry: CatalogEntry; a
           <div className="flex min-w-0 items-start gap-3">
             <div className="min-w-0 flex-1">
               <div className={cn('flex min-w-0 items-center gap-2', dialog && !entry.imageUrl && 'pr-14')}>
-                <Title className="min-w-0 flex-1 break-words text-lg font-semibold tracking-tight">{entry.name}</Title>
+                <Title className="min-w-0 flex-1 break-words text-lg font-semibold tracking-tight">{catalogDisplayName(entry)}</Title>
                 {action && <span className="shrink-0">{action}</span>}
               </div>
               <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-(--ui-text-tertiary)">
@@ -89,7 +89,7 @@ export function CatalogDetail({
 
   const metadata = [
     [c.platforms, entry.platforms.join(', ')],
-    [c.requires, entry.requiresHermes ? `Hermes ${entry.requiresHermes}` : ''],
+    [c.requires, entry.requiresHermes ? `Quanty ${entry.requiresHermes}` : ''],
     [c.pinned, entry.sha ? <code>{entry.sha.slice(0, 8)}</code> : '']
   ] as [string, ReactNode][]
 
@@ -145,7 +145,7 @@ export function CatalogDetail({
           <Reel className={cn(dialog && '-mx-4 scroll-px-4 px-4')}>
             {entry.screenshots?.map((url, index) => (
               <ZoomableImage
-                alt={`${c.screenshots} — ${entry.name} ${index + 1}`}
+                alt={`${c.screenshots} — ${catalogDisplayName(entry)} ${index + 1}`}
                 className="h-56 w-auto max-w-none cursor-zoom-in rounded-lg border border-(--ui-stroke-tertiary)"
                 decoding="async"
                 key={url}
@@ -204,7 +204,7 @@ export function CatalogDetail({
                     <Codicon name={catalogIcon(item.category)} size="1.25rem" />
                   </span>
                 )}
-                <span className="w-full truncate px-2 pb-2 text-xs font-medium">{item.name}</span>
+                <span className="w-full truncate px-2 pb-2 text-xs font-medium">{catalogDisplayName(item)}</span>
               </RowButton>
             ))}
           </div>
