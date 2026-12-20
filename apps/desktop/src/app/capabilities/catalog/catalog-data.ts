@@ -97,7 +97,7 @@ export const catalogLabel = (value: string) =>
 /** Quanty display copy for prose: brand words only; commands, slugs and URLs stay intact. */
 export function brandCatalogCopy(value: string) {
   return value
-    .replace(/Nous Research/g, 'Quantrinity')
+    .replace(/Nous\s+Research/g, 'Quantrinity')
     .replace(/NousResearch/g, 'Quanty')
     .replace(/\bNous\b/g, 'Quanty')
     .replace(/\bHermes\b/g, 'Quanty')

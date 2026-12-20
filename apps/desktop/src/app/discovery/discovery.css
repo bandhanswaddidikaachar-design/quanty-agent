@@ -115,7 +115,7 @@
   gap: 1rem;
 }
 
-/* "HERMES AGENT": Nous/Uppercase, 10/16 mono at the ladder's floor (Figma's .4 fails AA). */
+/* "HERMES AGENT": Quantrinity/Uppercase, 10/16 mono at the ladder's floor (Figma's .4 fails AA). */
 :root[data-shell='portal'] .discovery-welcome-eyebrow {
   margin: 0;
   color: var(--portal-text-quaternary);
@@ -152,7 +152,7 @@
   gap: 0.75rem;
 }
 
-/* "Welcome to Hermes": Nous / Display, 40/48 Light. */
+/* "Welcome to Quanty": Quantrinity / Display, 40/48 Light. */
 :root[data-shell='portal'] .discovery-welcome-title {
   margin: 0;
   font-family: var(--portal-font-display);
@@ -166,7 +166,7 @@
   outline: none;
 }
 
-/* Figma's Nous/Body (16 Medium, .8) on step 1 and Nous/Compact (13 SemiBold, .8) on step 2, both at
+/* Figma's Quantrinity/Body (16 Medium, .8) on step 1 and Quantrinity/Compact (13 SemiBold, .8) on step 2, both at
    the redesign's 14px body. */
 :root[data-shell='portal'] .discovery-welcome-subtitle {
   margin: 0;
@@ -293,7 +293,7 @@
   opacity: 0.65;
 }
 
-/* The place's name: Nous/Body Regular at the 14px body; its line: Nous/Metadata, mono at .6. Only a
+/* The place's name: Quantrinity/Body Regular at the 14px body; its line: Quantrinity/Metadata, mono at .6. Only a
    first-time row the pointer or focus is on takes the SemiBold (above). */
 :root[data-shell='portal'] .discovery-welcome-place-name {
   font-size: var(--portal-type-body-size);
@@ -312,7 +312,7 @@
   line-height: 1.2;
 }
 
-/* A row's count (E5 18677:29831): Nous/Metadata at .8, an 88px column at the end. */
+/* A row's count (E5 18677:29831): Quantrinity/Metadata at .8, an 88px column at the end. */
 :root[data-shell='portal'] .discovery-welcome-place-meta {
   flex: none;
   min-inline-size: 5.5rem;
@@ -336,7 +336,7 @@
   transform: scaleX(-1);
 }
 
-/* Under the actions: how else it closes (E5's Nous/Metadata at .6). */
+/* Under the actions: how else it closes (E5's Quantrinity/Metadata at .6). */
 :root[data-shell='portal'] .discovery-welcome-footnote {
   margin: 0;
   color: var(--portal-text-tertiary);
@@ -346,7 +346,7 @@
   line-height: 1.3;
 }
 
-/* "Select your style" / "Ready to get started?": Nous/Body Medium .8, then Nous/Metadata. */
+/* "Select your style" / "Ready to get started?": Quantrinity/Body Medium .8, then Quantrinity/Metadata. */
 :root[data-shell='portal'] .discovery-welcome-lead {
   display: flex;
   flex-direction: column;
@@ -381,7 +381,7 @@
   gap: 0.75rem;
 }
 
-/* Figma's actions: 44px, 16px across, 6px corners, Nous/Compact SemiBold at the 14px body. The
+/* Figma's actions: 44px, 16px across, 6px corners, Quantrinity/Compact SemiBold at the 14px body. The
    primary is the brand fill in the accent; the secondary the control fill with no rim (18695:18130). */
 :root[data-shell='portal'] .discovery-welcome-action[data-size] {
   min-block-size: var(--portal-dialog-action-height);
@@ -401,7 +401,7 @@
   box-shadow: none;
 }
 
-/* "Hermes works in your browser too" (Figma W1 3213:10743): the welcome card's surface as one row,
+/* "Quanty works in your browser too" (Figma W1 3213:10743): the welcome card's surface as one row,
    16 / 16 / 16 / 24 padding, the globe and its two lines, then the way out and its ×. */
 :root[data-shell='portal'] .discovery-web-app {
   display: flex;
@@ -437,7 +437,7 @@
   min-inline-size: 0;
 }
 
-/* Nous/Body in full ink at the redesign's 14px body, on Figma's 21px line, like the places' names. */
+/* Quantrinity/Body in full ink at the redesign's 14px body, on Figma's 21px line, like the places' names. */
 :root[data-shell='portal'] .discovery-web-app-title {
   margin: 0;
   color: var(--portal-text-primary);
@@ -446,7 +446,7 @@
   line-height: 1.5;
 }
 
-/* Nous/Metadata like the places' lines above it, at W1's 13/17. */
+/* Quantrinity/Metadata like the places' lines above it, at W1's 13/17. */
 :root[data-shell='portal'] .discovery-web-app-body {
   margin: 0;
   color: var(--portal-text-tertiary);
@@ -457,7 +457,7 @@
   line-height: 1.3077;
 }
 
-/* "Open in browser": the control fill with no rim, 36 tall, 14 across, Nous/Compact SemiBold. */
+/* "Open in browser": the control fill with no rim, 36 tall, 14 across, Quantrinity/Compact SemiBold. */
 :root[data-shell='portal'] .discovery-web-app .discovery-web-app-open[data-size][data-variant='secondary'] {
   flex: none;
   min-block-size: 2.25rem;
@@ -561,7 +561,7 @@
   padding-block: 0.75rem;
 }
 
-/* A step still to come steps back, as Figma's Opening Hermes row does. */
+/* A step still to come steps back, as Figma's Opening Quanty row does. */
 :root[data-shell='portal'] .discovery-status-row[data-tone='waiting'] > :not(.status-label) {
   opacity: var(--portal-text-quiet-opacity);
 }
@@ -572,7 +572,7 @@
   white-space: nowrap;
 }
 
-/* "Email link expired? / Request a new one.": Nous/Metadata, the second line underlined. */
+/* "Email link expired? / Request a new one.": Quantrinity/Metadata, the second line underlined. */
 :root[data-shell='portal'] .discovery-status-expired {
   display: block;
   margin: 0;
@@ -960,7 +960,7 @@
 
 /* ── The empty chat: heading and starter ideas (18695:18388) ──────────────────────────────── */
 
-/* Over the composer, at its leading edge: "Welcome to Hermes Agent" and its line, half a line apart,
+/* Over the composer, at its leading edge: "Welcome to Quanty Agent" and its line, half a line apart,
    in the composer's own column. Two lines: the agent's name is the heading's own last words, so no
    eyebrow stands above it. */
 :root[data-shell='portal'] .discovery-landing-greeting {
@@ -1014,7 +1014,7 @@
   }
 }
 
-/* "Sign up to start" at the composer's top end (18695:18460): Nous/Metadata underlined, in full ink. */
+/* "Sign up to start" at the composer's top end (18695:18460): Quantrinity/Metadata underlined, in full ink. */
 :root[data-shell='portal'] .discovery-composer-sign-up {
   padding: 0;
   border: 0;
@@ -1056,7 +1056,7 @@
 /* ── Activate & grow (Onboarding 03): the landing's later moments, the check-in, the developer view ── */
 
 /* Back and away (C4, C5, C8: "Empty chat introduction" 18677:28394): the title and its line 16 apart in
-   Nous/Body Regular at .6, 16 above the composer; no eyebrow. */
+   Quantrinity/Body Regular at .6, 16 above the composer; no eyebrow. */
 :root[data-shell='portal'] .discovery-landing-greeting:is([data-moment='back'], [data-moment='away']) {
   margin-block-end: 1rem;
 }
@@ -1075,7 +1075,7 @@
   line-height: 1.5;
 }
 
-/* Section 03's own buttons (Onboarding / Button 18677:32714): 36px, 12 across, 6 corners, Nous/Compact
+/* Section 03's own buttons (Onboarding / Button 18677:32714): 36px, 12 across, 6 corners, Quantrinity/Compact
    SemiBold at the 14px body; the primary in the accent, the secondary ink 5 with no rim. */
 :root[data-shell='portal']
   .discovery-check-in-answers
@@ -1134,7 +1134,7 @@
   gap: 0.25rem;
 }
 
-/* Their lines are Nous/Body Regular: the check-in's at .8 (18677:28720), the offer's in full ink
+/* Their lines are Quantrinity/Body Regular: the check-in's at .8 (18677:28720), the offer's in full ink
    (18677:28610). */
 :root[data-shell='portal'] :is(.discovery-check-in, .discovery-developer-offer) .discovery-landing-subtitle {
   font-weight: var(--portal-weight-regular);
@@ -1277,7 +1277,7 @@
   }
 }
 
-/* ── A message held until sign up, and Hermes' answer (1C 462:3935) ──────────────────────────── */
+/* ── A message held until sign up, and Quanty' answer (1C 462:3935) ──────────────────────────── */
 
 :root[data-shell='portal'] .discovery-held {
   position: absolute;
@@ -1326,7 +1326,7 @@
   white-space: pre-wrap;
 }
 
-/* Hermes' answer (18695:18641): the accent at 10%, 24 padding, 15 corners; the words, then the way
+/* Quanty' answer (18695:18641): the accent at 10%, 24 padding, 15 corners; the words, then the way
    to sign up at the end of the row. */
 :root[data-shell='portal'] .discovery-held-reply {
   display: flex;

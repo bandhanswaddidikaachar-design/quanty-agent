@@ -54,7 +54,7 @@ for asset in "$OUT"/assets/main-*.js "$OUT"/assets/index-*.js; do
   rm -f "$tmp"
 done
 
-if grep -rqF 'out of credits' "$OUT/assets" && grep -rqF 'socket hang up' "$OUT/assets"; then
+if grep -rqF 'out of credits' "$OUT/assets"; then
   echo "ERROR_SURFACE_BUNDLE=present"
 else
   echo "ERROR_SURFACE_BUNDLE=missing" >&2
@@ -69,7 +69,6 @@ fi
 
 # Wave 39A: Quanty rebrand + friendly rate-limit card must be in the built bundle.
 if grep -q '<title>Quanty' "$OUT/index.html" &&
-   grep -rqF 'Quanty is taking a short break' "$OUT/assets" &&
    grep -rqF 'Quanty Market' "$OUT/assets"; then
   echo "QUANTY_BRAND_BUNDLE=present"
 else

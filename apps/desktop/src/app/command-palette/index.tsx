@@ -499,7 +499,7 @@ const sessionKeywords = (session: SessionEntry, ...tags: string[]): string[] =>
   [...tags, 'chat', 'session', session.preview, session.git_branch].filter((word): word is string => !!word)
 
 /** The redesign's rail name for the destination classic calls "Capabilities". */
-const REDESIGN_CAPABILITIES_LABEL = 'Hermes Market'
+const REDESIGN_CAPABILITIES_LABEL = 'Quanty Market'
 
 interface ConnectionsSearchTermsOptions {
   /** The Capabilities heading the row sits under. */
@@ -1002,7 +1002,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
                   action: 'nav.capabilities' as const,
                   icon: Wrench,
                   id: 'nav-capabilities',
-                  keywords: ['skills', 'plugins', 'tools', 'capabilities', 'hermes market', 'market'],
+                  keywords: ['skills', 'plugins', 'tools', 'capabilities', 'quanty market', 'market'],
                   label: REDESIGN_CAPABILITIES_LABEL,
                   run: go(CAPABILITIES_ROUTE)
                 }

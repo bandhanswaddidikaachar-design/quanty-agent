@@ -26,7 +26,7 @@ import { settingsScopeProfile, useSettingsRequestScope } from './profile-scope'
 import { useVoiceKindsCopy } from './voice-kinds-copy'
 
 /** What the profile holds for one engine (never the credentials); `nous` only for an engine with a
- *  Nous route. */
+ *  Quantrinity route. */
 interface HeldCredentials {
   apiKey: boolean
   nous?: boolean
@@ -36,7 +36,7 @@ interface HeldCredentials {
 /** Which credential the next call on an engine uses, from what the profile holds and the
  *  preference being edited (the saved status lags the draft by the autosave). Mirrors
  *  `speech/voice/live_auth.py` `_ORDER`: the user's own credentials first (the subscription
- *  sign-in, then the API key), a paid Nous account last. */
+ *  sign-in, then the API key), a paid Quantrinity account last. */
 export function nextLiveCredential(auth: LiveAuthMode, held: HeldCredentials): LiveCredentialKind | null {
   return liveCredentialChain(auth, held)[0] ?? null
 }
@@ -167,7 +167,7 @@ export function LiveVoiceAccess({ authFor, onAuthChange, profile }: LiveVoiceAcc
 
 interface EngineAccessRowProps {
   authFor: (key: string) => unknown
-  /** The Nous login has expired and the next call refreshes it. */
+  /** The Quantrinity login has expired and the next call refreshes it. */
   nousRefresh: boolean
   held: HeldCredentials
   keysEditable: boolean
@@ -177,7 +177,7 @@ interface EngineAccessRowProps {
   scope?: ProfileScope
 }
 
-/** What a live engine that is not ready still needs: a Nous sign-in (an engine with a Nous route),
+/** What a live engine that is not ready still needs: a Quantrinity sign-in (an engine with a Quantrinity route),
  *  its subscription sign-in or its API key. */
 function EngineNeeds({ account, nous, vendor }: { account?: string; nous: boolean; vendor: string }) {
   const kinds = useVoiceKindsCopy()
@@ -231,7 +231,7 @@ function nextCallLine(
   return held.apiKey || held.subscription || held.nous ? c.voiceAccessNextPinned : c.voiceAccessNextNone
 }
 
-/** The row's runs-on menu labels; Auto names Nous last on an engine the Nous gateway serves. */
+/** The row's runs-on menu labels; Auto names Quantrinity last on an engine the Quantrinity gateway serves. */
 function authModeLabels(c: Translations['composer'], vendor: string, nousRoute: boolean): Record<LiveAuthMode, string> {
   return {
     api_key: c.voiceAccessApiKeyOnly(vendor),
@@ -241,7 +241,7 @@ function authModeLabels(c: Translations['composer'], vendor: string, nousRoute: 
   }
 }
 
-/** The ready badge: ready on the Nous account (what a Nous sign-in alone makes ready) says so. */
+/** The ready badge: ready on the Quantrinity account (what a Quantrinity sign-in alone makes ready) says so. */
 function readinessLabel(kinds: ReturnType<typeof useVoiceKindsCopy>, ready: boolean, onNous: boolean): string {
   if (!ready) {
     return kinds.notReady
@@ -267,7 +267,7 @@ function EngineAccessRow({
   const vendor = KEY_NAME[mode]
   const raw = signIn ? authFor(signIn.authKey) : 'api_key'
   const auth: LiveAuthMode = (LIVE_AUTH_MODES as readonly unknown[]).includes(raw) ? (raw as LiveAuthMode) : 'auto'
-  // `nous` is offered only where the Nous tool gateway serves the engine AND the backend knows it
+  // `nous` is offered only where the Quantrinity tool gateway serves the engine AND the backend knows it
   // (it reports `credentials.nous`): an older backend would read a saved `nous` as `auto`.
   const nousRoute = Boolean(signIn?.nous) && typeof held.nous === 'boolean'
   const authModes = LIVE_AUTH_MODES.filter(value => value !== 'nous' || nousRoute)

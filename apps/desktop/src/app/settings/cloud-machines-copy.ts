@@ -1,10 +1,10 @@
 import { type BundledLocale, useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
 
-/** Copy for the Hermes Cloud machines surfaces (the Machines page's Hermes Cloud section, the add
- *  editor's Cloud tab, auto-saved rows). "Machine" is the Hermes Cloud product's
+/** Copy for the Quanty Cloud machines surfaces (the Machines page's Quanty Cloud section, the add
+ *  editor's Cloud tab, auto-saved rows). "Machine" is the Quanty Cloud product's
  *  own noun in both shells, so this lives beside the page copy rather than in the base catalog,
- *  where classic keeps "gateway" for a Hermes backend. */
+ *  where classic keeps "gateway" for a Quanty backend. */
 export interface CloudMachinesCopy {
   title: string
   desc: string
@@ -17,7 +17,7 @@ export interface CloudMachinesCopy {
   loading: string
   loadFailed: string
   noGateway: string
-  /** `/api/cloud/machines` is missing: the attached Hermes predates Cloud machines (no Retry). */
+  /** `/api/cloud/machines` is missing: the attached Quanty predates Cloud machines (no Retry). */
   tooOld: string
   retry: string
   noMachines: string
@@ -40,7 +40,7 @@ export interface CloudMachinesCopy {
   /** The install login predates the Cloud scope (`errorCode: cloud_scope_required`). */
   signInAgain: string
   scopeRequiredHint: string
-  /** The button that starts the Nous sign-in (onboarding's Nous provider flow). */
+  /** The button that starts the Quantrinity sign-in (onboarding's Quantrinity provider flow). */
   signInNous: string
   /** A user's open of a sleeping machine is waiting on its cold start. */
   waking: (label: string) => string
@@ -49,7 +49,7 @@ export interface CloudMachinesCopy {
   removeAutoDesc: (label: string, team: string) => string
   /** Remove dialog body for an auto-saved row on an older runtime that re-adds removed rows on refresh. */
   removeAutoLegacyDesc: (label: string, team: string) => string
-  /** The unified Hermes Cloud view under the Connection mode cards. */
+  /** The unified Quanty Cloud view under the Connection mode cards. */
   page: {
     savedTitle: string
     savedDesc: string
