@@ -1,0 +1,31 @@
+{
+  "name": "mcpd",
+  "version": "0.1.0",
+  "description": "One host for all your MCP servers \u2014 shared instances, lazy start, one dashboard, a fraction of the RAM.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "mcpd": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/e2e.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "supervisor",
+    "daemon"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/milind-soni/mcpd.git"
+  },
+  "author": "Milind Soni",
+  "bugs": {
+    "url": "https://github.com/milind-soni/mcpd/issues"
+  },
+  "homepage": "https://github.com/milind-soni/mcpd#readme"
+}

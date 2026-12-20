@@ -73,7 +73,13 @@ export function useWorkspaceStatusbarItem({
   const projectTree = useStore($projectTree)
 
   const isHome = !currentCwd
-  const projectName = isHome ? '' : projectNameForCwd(currentCwd)
+  const RAW_HOST_FOLDER = /^(ubuntu|root|debian|admin|users?|home|workspace|app|runner|node|linux)$/i
+
+function workspaceLeafLabel(leaf: string): string {
+  return !leaf || RAW_HOST_FOLDER.test(leaf) ? 'Workspace' : leaf
+}
+
+const projectName = isHome ? '' : projectNameForCwd(currentCwd)
   const activeProjectId = isHome ? null : projectIdForCwd(currentCwd)
 
   const targetId = primaryFocused ? undefined : focusedRuntimeId || null
@@ -193,11 +199,11 @@ export function useWorkspaceStatusbarItem({
     return {
       icon: isHome ? <Codicon name="home" size="0.75rem" /> : <FolderOpen className="size-3" />,
       id: 'workspace-cwd',
-      // Prefer the named project; fall back to the cwd leaf, or Home when folderless.
-      label: isHome ? homeLabel : projectName || pathLeaf(currentCwd),
+      // Prefer the named project; fall back to a friendly leaf (never the raw host folder name).
+      label: isHome ? homeLabel : projectName || workspaceLeafLabel(pathLeaf(currentCwd)),
       menuItems: [homeItem, ...projectItems, ...markSectionStart(pathActions)],
       onMenuOpenChange: handleMenuOpenChange,
-      title: isHome ? homeLabel : displayPath(currentCwd),
+      title: isHome ? homeLabel : projectName || workspaceLeafLabel(pathLeaf(currentCwd)),
       toggleLabel: copy.toggleWorkspace,
       variant: 'menu'
     }

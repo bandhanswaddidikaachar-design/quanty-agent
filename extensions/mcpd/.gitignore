@@ -1,0 +1,3 @@
+node_modules/
+*.log
+examples/native-server/mcp-server

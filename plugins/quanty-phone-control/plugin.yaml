@@ -1,0 +1,42 @@
+name: quanty-phone-control
+label: Quanty Phone Control
+version: 1.0.0
+description: >
+  Host 1 command queue, policy allowlist, approvals and audit for paired Quanty Android phones.
+  Commands are queued in a durable SQLite store and claimed by the Quanty Android app
+  (background relay worker); the phone never runs the agent. Destructive actions (typing text,
+  opening URLs, sharing) require a real server-signed single-use HMAC-SHA256 approval ticket
+  (canonical payload ticketId|action|target|expiresAt|nonce). Sensitive OTP/PIN/password screens
+  pause on-device for a human handoff, and screenshots are refused during handoff.
+author: Quantrinity
+provides_tools:
+  - phone_devices
+  - phone_list_apps
+  - phone_open_app
+  - phone_read_screen
+  - phone_click_node
+  - phone_type_text
+  - phone_open_url
+  - phone_share
+  - phone_tap
+  - phone_swipe
+  - phone_screenshot
+  - phone_draw_guide_ink
+  - phone_clear_guide_ink
+  - phone_press_back
+  - phone_press_home
+  - phone_press_recents
+requires_env: []
+optional_env:
+  - name: QUANTY_PHONE_TICKET_SECRET
+    description: "HMAC-SHA256 secret used to sign single-use approval tickets. If unset a random 256-bit secret is generated and stored 0600 in the plugin data dir. Pairing returns this value to the device as its ticket verification key."
+    prompt: "Quanty phone approval ticket HMAC secret (or empty to auto-generate)"
+    password: true
+  - name: QUANTY_PHONE_DATA_DIR
+    description: "Override the durable queue data directory (default ~/.hermes/plugin-data/quanty-phone-control)."
+    prompt: "Quanty phone data dir (default ~/.hermes/plugin-data/quanty-phone-control)"
+    password: false
+  - name: QUANTY_PHONE_TICKET_TTL
+    description: "Approval ticket lifetime in seconds (default 300)."
+    prompt: "Quanty phone approval ticket TTL seconds (default 300)"
+    password: false

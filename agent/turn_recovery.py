@@ -348,7 +348,7 @@ def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
             _body_text = str(_body)[:200]
     except Exception:
         pass
-    _plines(agent, "🔐 Nous 401 — Portal authentication failed.")
+    _plines(agent, "🔐 Quantrinity 401 — account authentication failed.")
     if _body_text:
         _plines(agent, f"   Response: {_body_text}")
     try:
@@ -356,12 +356,12 @@ def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
         if is_anonymous_agent(agent):
             # The free tier has no credits, no agent key and no auth.json to inspect: its session
             # ended and could not be replaced. The two doors are a sign-in or another provider.
-            _plines(agent, "   Your session ended and Hermes couldn't start a new one.",
-                    "   Sign in with a Nous account (it's free), or switch providers with /model.")
+            _plines(agent, "   Your session ended and Quanty couldn't start a new one.",
+                    "   Sign in with a Quantrinity account (it's free), or switch providers with /model.")
             return
     except Exception:
         pass
-    if not _print_nous_entitlement_guidance(agent, "Nous model access"):
+    if not _print_nous_entitlement_guidance(agent, "Quantrinity model access"):
         _plines(agent, "   Most likely: Portal OAuth expired, account out of credits, or agent key revoked.")
     _plines(
         agent,
@@ -399,11 +399,11 @@ def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
     _plines(
         agent,
         "   Troubleshooting:",
-        f"     • Check ANTHROPIC_TOKEN in {_dhh}/.env for Hermes-managed OAuth/setup tokens",
+        f"     • Check ANTHROPIC_TOKEN in {_dhh}/.env for Quanty-managed OAuth/setup tokens",
         f"     • Check ANTHROPIC_API_KEY in {_dhh}/.env for API keys or legacy token values",
         "     • For API keys: verify at https://platform.claude.com/settings/keys",
-        "     • Hermes login (OAuth): run 'hermes auth add anthropic' to sign in again, then retry",
-        "     • Inspect what Hermes holds: hermes auth list anthropic",
+        "     • Quanty login (OAuth): run 'hermes auth add anthropic' to sign in again, then retry",
+        "     • Inspect what Quanty holds: hermes auth list anthropic",
         "     • Legacy cleanup: hermes config set ANTHROPIC_TOKEN \"\"",
         "     • Clear stale keys: hermes config set ANTHROPIC_API_KEY \"\"",
     )
@@ -517,7 +517,7 @@ def _recover_format_errors(
 
 _WELCOME_ROUTE_HEAL_COPY = {
     "anon_on_paid_host": "Reconnected to the free model's own route.",
-    "named_on_welcome_host": "Reconnected to your Nous account's own route.",
+    "named_on_welcome_host": "Reconnected to your Quantrinity account's own route.",
     "session_expired": "Renewed the connection to the free model.",
 }
 
@@ -550,7 +550,7 @@ def _recover_welcome_tier(agent: Any, classified: Any, _retry: TurnRetryState) -
             except Exception:
                 return False
             _vlines(agent, f"↪️  {requested} isn't available without signing in; using {target} for now. Retrying...")
-            logger.info("%sNous free tier: moved %s -> %s after model_not_free", agent.log_prefix, requested, target)
+            logger.info("%sQuantrinity free tier: moved %s -> %s after model_not_free", agent.log_prefix, requested, target)
             return True
     route = ctx.get("welcome_route") if isinstance(ctx, dict) else None
     if route in _WELCOME_ROUTE_HEAL_COPY and not _retry.welcome_route_heal_attempted:
@@ -730,7 +730,7 @@ def recover_after_classification(
     ):
         _retry.nous_paid_entitlement_refresh_attempted = True
         if _try_refresh_nous_paid_entitlement_credentials(agent):
-            _vlines(agent, "🔐 Nous paid access verified — refreshed runtime credentials and retrying request...")
+            _vlines(agent, "🔐 Quantrinity paid access verified — refreshed runtime credentials and retrying request...")
             return True, False
 
     from agent.turn_api_error import recover_with_pool_unless_declined
@@ -892,7 +892,7 @@ def _print_nonretryable_auth_guidance(
         model=model, unverified=classified.billing_unverified,
     ):
         return
-    if provider == "nous" and _print_nous_entitlement_guidance(agent, "Nous model access"):
+    if provider == "nous" and _print_nous_entitlement_guidance(agent, "Quantrinity model access"):
         return
     if provider in {"openai-codex", "xai-oauth", "nous"} and (
         status_code == 401 or _is_xai_bad_credentials_403(provider, status_code, api_error)
@@ -903,7 +903,7 @@ def _print_nonretryable_auth_guidance(
             _vlines(
                 agent,
                 "   💡 Codex OAuth token was rejected (HTTP 401). Your token may have been",
-                "      refreshed by another client (Codex CLI, VS Code) or another Hermes profile.",
+                "      refreshed by another client (Codex CLI, VS Code) or another Quanty profile.",
                 f"      Sign this profile in again: `{oauth_relogin_command(provider)}`",
             )
         elif provider == "xai-oauth":
@@ -915,19 +915,19 @@ def _print_nonretryable_auth_guidance(
         else:  # nous
             _vlines(
                 agent,
-                "   💡 Nous Portal OAuth token was rejected (HTTP 401). Your token may be",
+                "   💡 Quantrinity Portal OAuth token was rejected (HTTP 401). Your token may be",
                 "      expired, revoked, or your account may be out of credits. To fix:",
                 "      1. Re-authenticate: hermes portal",
                 "      2. Check your portal account: https://portal.nousresearch.com",
             )
-            # ``:free`` is OpenRouter slug syntax; Nous Portal will reject the model
+            # ``:free`` is OpenRouter slug syntax; Quantrinity Portal will reject the model
             # name even after a successful re-auth.
             if isinstance(model, str) and model.endswith(":free"):
                 _vlines(
                     agent,
                     f"      ⚠️  Note: `{model}` looks like an OpenRouter slug (`:free` suffix).",
-                    "         Nous Portal won't recognize that model name. Either switch to a",
-                    f"         Nous catalog model, or run `/model openrouter:{model}` to use OpenRouter.",
+                    "         Quantrinity Portal won't recognize that model name. Either switch to a",
+                    f"         Quantrinity catalog model, or run `/model openrouter:{model}` to use OpenRouter.",
                 )
         return
     from agent.turn_failure_copy import discontinued_login_remedy, oauth_relogin_command
@@ -1093,7 +1093,7 @@ def nonretryable_client_error_result(
             agent,
             "   💡 The endpoint's firewall/CDN blocked the request before it reached the model — your key",
             "      and model access are probably fine. Relays often reject the SDK's default User-Agent:",
-            "      set `extra_headers: {User-Agent: HermesAgent/1.0}` on the custom_providers entry,",
+            "      set `extra_headers: {User-Agent: QuantyAgent/1.0}` on the custom_providers entry,",
             "      or check the proxy/WAF rules and your network.",
         )
     _vlines(agent, *_REASON_EXTRA_LINES.get(classified.reason, ()))  # #148727: key accepted, pick another provider
@@ -1120,7 +1120,7 @@ def nonretryable_client_error_result(
     if classified.reason == FailoverReason.ssl_cert_verification:
         _vlines(
             agent,
-            "   💡 Hermes couldn't verify the provider's security certificate. This fails the same",
+            "   💡 Quanty couldn't verify the provider's security certificate. This fails the same",
             "      way on every retry — fix the environment, then try again:",
             "      • Corporate TLS-inspecting proxy? Ask your administrator to install",
             "        its root certificate in the operating system trust store.",
@@ -1763,7 +1763,7 @@ def _is_genuine_nous_rate_limit(agent: Any, api_error: Exception, error_context:
             record_turn_rate_limit(agent, _err_hdrs, _merged, classified, anonymous)
         else:
             logger.info(
-                "Nous 429 looks like upstream capacity "
+                "Quantrinity 429 looks like upstream capacity "
                 "(no exhausted bucket in headers or "
                 "last-known state) -- not tripping "
                 "cross-session breaker."

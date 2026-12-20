@@ -1,0 +1,16 @@
+{
+  "name": "quanty-freefall-bridge",
+  "version": "1.0.0",
+  "description": "Quanty FreeFall Two-Brain bridge: protocol v1 contract, Crust/Mantle/Core router via Bifrost, 4 execution modes, Double-Escape Ripcord, and policy-gated quanty-freefall MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "quanty-freefall": "./src/mcp-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

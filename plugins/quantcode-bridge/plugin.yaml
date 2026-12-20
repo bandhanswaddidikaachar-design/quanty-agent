@@ -1,0 +1,22 @@
+name: quantcode-bridge
+label: QuantCode Bridge
+version: "1.0.0"
+description: "Native QuantCode inside Quanty — read-only QuantDev client with dashboard proxy routes, durable runs and HMAC-signed single-use Decision Card approvals for PR review. Never auto-merges PRs."
+author: Quanty
+kind: standalone
+provides_tools:
+  - quantcode_list_repos
+  - quantcode_dispatch_task
+  - quantcode_run_status
+  - quantcode_request_pr_review
+provides_hooks: []
+requires_env: []
+optional_env:
+  - name: QUANTCODE_TOKEN
+    description: "QuantGit/Gitea token used to authenticate QuantCode dispatch and repo listing. Also read from QUANTCODE_GITEA_TOKEN, QUANTOS_GITEA_TOKEN, QUANTGIT_TOKEN, /etc/quanty/quantcode-bridge.env, /etc/quanty/quantos-ecosystem.env or $HERMES_HOME/secrets/quantcode-bridge.env."
+    prompt: "QuantCode token (optional)"
+    password: true
+  - name: QUANTCODE_BASE_URL
+    description: "QuantDev base URL (default http://127.0.0.1:3110 on Host 1; https://git.quantrinity.in for the public Caddy route)."
+  - name: QUANTCODE_PUBLIC_URL
+    description: "Public QuantGit base used for diff/run links (default https://git.quantrinity.in)."

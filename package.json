@@ -1,15 +1,16 @@
 {
-  "name": "hermes-agent",
+  "name": "quanty-agent",
   "version": "1.0.0",
-  "description": "An AI agent with advanced tool-calling capabilities, featuring a flexible toolsets system for organizing and managing tools.",
+  "description": "Quanty — the personal and workspace AI super-agent by Quantrinity.",
   "private": true,
+  "author": "Quantrinity",
   "scripts": {
     "preinstall": "node -e \"const ua=(process.env.npm_config_user_agent||'').split(' ')[0];let pin,why;try{pin=require('./pm/lock.json').packages.pnpm.version}catch(e){why=e.code||e.message}if(typeof pin==='string'&&ua==='pnpm/'+pin)process.exit(0);console.error(typeof pin==='string'?'This repository installs with pnpm '+pin+' (pm/lock.json), found '+(ua||'no user agent')+': source ./activate (PowerShell: . ./activate.ps1) provides it, then run pnpm install --frozen-lockfile':'pm/lock.json pins no pnpm'+(why?' ('+why+')':'')+': restore it from git');process.exit(1)\"",
     "postinstall": "echo '✅ Node dependencies installed. Run: python run_agent.py --help'",
     "install:root": "pnpm install --filter .",
     "install:web": "pnpm install --filter web...",
     "install:tui": "pnpm install --filter hermes-tui...",
-    "install:desktop": "pnpm install --filter hermes...",
+    "install:desktop": "pnpm install --filter quanty...",
     "audit:root": "pnpm audit --filter .",
     "audit:web": "pnpm audit --filter web",
     "audit:tui": "pnpm audit --filter hermes-tui",
@@ -22,13 +23,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NousResearch/Hermes-Agent.git"
+    "url": "https://quantrinity.in"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/NousResearch/Hermes-Agent/issues"
+    "url": "https://quantrinity.in"
   },
-  "homepage": "https://github.com/NousResearch/Hermes-Agent#readme",
+  "homepage": "https://quantrinity.in",
   "devDependencies": {
     "eslint-plugin-perfectionist": "5.12.1",
     "eslint-plugin-unused-imports": "4.4.1",

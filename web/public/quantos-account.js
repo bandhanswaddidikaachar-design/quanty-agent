@@ -1,4 +1,4 @@
-/* QuantOS account switcher overlay — static, no build step.
+/* Quantrinity account switcher overlay — static, no build step.
  * Fetches /api/auth/me (same-origin cookies); renders nothing when signed out.
  * Hidden on /login and /auth/* pages. */
 (function () {
@@ -20,9 +20,9 @@
 
   var APPS = [
     { id: 'mail', name: 'QuantMail', tagline: 'Mail & Calendar', url: 'https://quantmail.in', mark: 'M' },
-    { id: 'git', name: 'QuantGit', tagline: 'Repositories & PRs', url: 'https://git.quantrinity.in', mark: 'G' },
-    { id: 'zing', name: 'QuantZing', tagline: 'Saved ideas & feed', url: 'https://quantzing.quantrinity.in', mark: 'Z' },
-    { id: 'cooks', name: 'QuantCooks', tagline: 'Recipes & meal plans', url: 'https://cooks.quantrinity.in', mark: 'C' },
+    { id: 'git', name: 'QuantGit', tagline: 'Repositories & QuantCode', url: 'https://git.quantrinity.in', mark: 'G' },
+    { id: 'zing', name: 'QuantZing', tagline: 'Social & Short Video Feed', url: 'https://quantzing.quantrinity.in', mark: 'Z' },
+    { id: 'cooks', name: 'QuantCooks', tagline: 'AI Video & Creative Studio', url: 'https://cooks.quantrinity.in', mark: 'C' },
     { id: 'quanty', name: 'Quanty', tagline: 'Your AI workspace', url: 'https://quanty.quantrinity.in', mark: 'Q', current: true },
     { id: 'admin', name: 'Admin', tagline: 'Quantrinity control', url: 'https://admin.quantrinity.in', mark: 'A' }
   ];
@@ -58,7 +58,7 @@
     var panel = el('div', 'qa-panel');
     panel.id = 'quantos-account-panel';
     panel.setAttribute('role', 'menu');
-    panel.setAttribute('aria-label', 'QuantOS account and apps');
+    panel.setAttribute('aria-label', 'Quantrinity account and apps');
     panel.hidden = true;
 
     var head = el('div', 'qa-head');
@@ -73,7 +73,7 @@
     head.appendChild(who);
     panel.appendChild(head);
 
-    var appsLabel = el('div', 'qa-section-label', 'QuantOS apps');
+    var appsLabel = el('div', 'qa-section-label', 'Quantrinity apps');
     panel.appendChild(appsLabel);
 
     var list = el('div', 'qa-apps');
@@ -131,12 +131,42 @@
     var pillAvatar = el('span', 'qa-avatar', initialOf(label));
     pillAvatar.setAttribute('aria-hidden', 'true');
     var pillText = el('span', 'qa-pill-text', label);
+    var badge = el('span', 'qa-badge');
+    badge.setAttribute('aria-hidden', 'true');
+    badge.hidden = true;
     var chev = el('span', 'qa-chev', '\u25BE');
     chev.setAttribute('aria-hidden', 'true');
     pill.appendChild(pillAvatar);
     pill.appendChild(pillText);
+    pill.appendChild(badge);
     pill.appendChild(chev);
     pill.title = label + (sub ? ' · ' + sub : '');
+
+    // Keep any unread count that a host/QA badge script attaches to the
+    // account pill glued inside it (count rendered in the pill's own slot).
+    function syncUnreadBadge() {
+      var count = 0;
+      var elWithBadge = document.querySelector('[data-quantos-unread], .qa-unread-count');
+      if (elWithBadge) {
+        var raw = elWithBadge.getAttribute('data-quantos-unread') || elWithBadge.textContent || '';
+        count = parseInt(raw, 10) || 0;
+        if (elWithBadge.classList && elWithBadge.classList.contains('qa-unread-count')) {
+          elWithBadge.hidden = true;
+        }
+      }
+      var num = Number(me.unread_count || me.unread || 0) || count;
+      if (num > 0) {
+        badge.textContent = num > 99 ? '99+' : String(num);
+        badge.hidden = false;
+        pill.setAttribute('data-unread', String(num));
+        pill.setAttribute('aria-label', pill.getAttribute('aria-label') + ', ' + num + ' unread');
+      } else {
+        badge.hidden = true;
+        badge.textContent = '';
+        pill.removeAttribute('data-unread');
+      }
+    }
+    syncUnreadBadge();
 
     root.appendChild(panel);
     root.appendChild(pill);

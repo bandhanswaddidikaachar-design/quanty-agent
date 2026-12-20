@@ -18,6 +18,14 @@ export const ProfilesView = lazyView(async () => (await import('./profiles')).Pr
 export const SettingsView = lazyView(async () => (await import('./agent-settings/entry')).SettingsView)
 export const StarmapView = lazyView(async () => (await import('./starmap')).StarmapView)
 export const WebhooksView = lazyView(async () => (await import('./webhooks')).WebhooksView)
+export const CodeView = lazyView(async () => (await import('@/components/flagship')).CodeView)
+export const DecisionsView = lazyView(async () => (await import('@/components/flagship')).DecisionsView)
+export const BrainLibraryView = lazyView(async () => (await import('@/components/flagship')).BrainLibraryView)
+export const RoutinesFreeFallView = lazyView(async () => (await import('@/components/flagship')).RoutinesFreeFallView)
+export const ConnectionsDevicesView = lazyView(async () => (await import('@/components/flagship')).ConnectionsDevicesView)
+export const MarketView = lazyView(async () => (await import('@/components/flagship')).MarketView)
+export const FeedView = lazyView(async () => (await import('@/components/flagship')).FeedView)
+export const ChatRosterView = lazyView(async () => (await import('@/components/flagship')).ChatRosterView)
 
 /** Each global rail destination's chunks (and the reads its page lays out from), keyed by rail area. */
 const RAIL_PAGE_PRELOADS: Record<string, (() => Promise<unknown>)[]> = {

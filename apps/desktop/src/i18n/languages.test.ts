@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { TRANSLATIONS } from './catalog'
-import { DEFAULT_LOCALE, isLocale, isSupportedLocaleValue, LOCALE_OPTIONS, normalizeLocale } from './languages'
+import { languageOptions, localeConfigValue, DEFAULT_LOCALE, isLocale, isSupportedLocaleValue, LOCALE_OPTIONS, normalizeLocale } from './languages'
+import { resolveTranslations } from './registry'
 
 describe('desktop i18n languages', () => {
   it('normalizes supported locale aliases', () => {
@@ -35,6 +36,11 @@ describe('desktop i18n languages', () => {
     expect(normalizeLocale('ES-419')).toBe('es')
     expect(normalizeLocale(' es_mx ')).toBe('es')
     expect(normalizeLocale('Español')).toBe('es')
+    expect(normalizeLocale('hi')).toBe('hi')
+    expect(normalizeLocale('hi-IN')).toBe('hi')
+    expect(normalizeLocale('HI_in')).toBe('hi')
+    expect(normalizeLocale('Hindi')).toBe('hi')
+    expect(normalizeLocale('हिन्दी')).toBe('hi')
   })
 
   it('falls back to English for empty or unsupported values', () => {
@@ -59,6 +65,16 @@ describe('desktop i18n languages', () => {
     expect(isLocale('fr')).toBe(true)
     expect(isLocale('de')).toBe(true)
     expect(isLocale('es')).toBe(true)
+    expect(isLocale('hi')).toBe(true)
+    expect(isSupportedLocaleValue('hi-IN')).toBe(true)
+  })
+
+  it('lists the built-in Hindi option in the picker and resolves native copy', () => {
+    const option = languageOptions().find(entry => entry.id === 'hi')
+    expect(option).toMatchObject({ endonym: 'हिन्दी (भारत)', englishName: 'Hindi', rtl: false, source: 'app' })
+    expect(resolveTranslations('hi', 'classic').common.save).toBe('सहेजें')
+    expect(resolveTranslations('hi', 'classic').composer.send).toBe('भेजें')
+    expect(localeConfigValue('hi')).toBe('hi')
   })
 
   it('round-trips every picker option through its display.language value to a registered catalog', () => {

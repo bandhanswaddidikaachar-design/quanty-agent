@@ -125,11 +125,12 @@ function versionItem(
   status: ReturnType<typeof resolveVersionStatus>,
   applying: boolean,
   toggleLabel: string,
-  hidden = false
+  _hidden = false
 ): StatusbarItem {
   return {
     className: status.hasUpdate ? 'text-primary hover:text-primary' : undefined,
-    hidden: status.unknown || hidden,
+    // Client/backend diagnostics moved to Settings → About; keep them out of the consumer footer.
+    hidden: true,
     icon: applying ? <Loader2 className="size-3 animate-spin" /> : <Hash className="size-3" />,
     id: `version-${target}`,
     label: status.label,

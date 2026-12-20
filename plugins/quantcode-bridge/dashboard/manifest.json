@@ -1,0 +1,9 @@
+{
+  "name": "quantcode-bridge",
+  "label": "QuantCode Bridge",
+  "description": "QuantCode workspace API: repos, runs, decision cards and single-use PR review approvals",
+  "version": "1.0.0",
+  "icon": "Code",
+  "tab": {"hidden": true},
+  "api": "plugin_api.py"
+}

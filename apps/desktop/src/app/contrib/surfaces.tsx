@@ -29,11 +29,18 @@ import { SplashCoveredRoutes } from '../discovery/splash-layer'
 import { type PageFrameKind, WorkspacePageFallback } from '../overlays/page-header-skeleton'
 import {
   ArtifactsView,
+  BrainLibraryView,
   CapabilitiesView,
-  ConnectionsView,
+  ChatRosterView,
+  CodeView,
+  ConnectionsDevicesView,
+  DecisionsView,
   DesignSystemView,
+  FeedView,
   InboxView,
-  MessagingView
+  MarketView,
+  MessagingView,
+  RoutinesFreeFallView
 } from '../page-views'
 import { PortalStatusBarItems, PortalSystemStatus } from '../redesign/portal-status-bar'
 import { TerminalPaneChrome } from '../right-sidebar/terminal/chrome'
@@ -93,7 +100,7 @@ function CapabilitiesWorkspacePage({
 
 /** Classic shell keeps its single four-tab Capabilities page and separate Messaging route; if a
  *  user flips out of the redesign while on `/connections`, land them back on the classic equivalent. */
-function ConnectionsWorkspacePage({ setStatusbarItemGroup }: { setStatusbarItemGroup?: SetStatusbarItemGroup }) {
+function ConnectionsWorkspacePage({ setStatusbarItemGroup: _setStatusbarItemGroup }: { setStatusbarItemGroup?: SetStatusbarItemGroup }) {
   const portal = usePortalShell()
   const { hash, search } = useLocation()
 
@@ -113,7 +120,7 @@ function ConnectionsWorkspacePage({ setStatusbarItemGroup }: { setStatusbarItemG
     return <Navigate replace to={`${CAPABILITIES_ROUTE}?${params}${hash}`} />
   }
 
-  return <ConnectionsView setStatusbarItemGroup={setStatusbarItemGroup} />
+  return <ConnectionsDevicesView />
 }
 export const SidebarSurface = memo(function SidebarSurface({
   actions,
@@ -321,7 +328,16 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({ actions }: { 
         element={page(<ArtifactsView setStatusbarItemGroup={setStatusbarItemGroup} />, 'library')}
         path="artifacts"
       />
-      <Route element={page(<InboxView />, 'page')} path="inbox" />
+      <Route element={page(<DecisionsView />, 'page')} path="inbox" />
+      <Route element={page(<InboxView />, 'page')} path="inbox/runs" />
+      <Route element={page(<DecisionsView />, 'page')} path="decisions" />
+      <Route element={page(<CodeView />, 'page')} path="code" />
+      <Route element={page(<BrainLibraryView />, 'page')} path="brain" />
+      <Route element={page(<RoutinesFreeFallView />, 'page')} path="routines" />
+      <Route element={page(<ConnectionsDevicesView />, 'capabilities')} path="devices" />
+      <Route element={page(<MarketView />, 'capabilities')} path="market" />
+      <Route element={page(<FeedView />, 'page')} path="feed" />
+      <Route element={page(<ChatRosterView />, 'page')} path="roster" />
       <Route element={page(<DesignSystemView />, 'page')} path="design-system" />
       <Route element={null} path="agents" />
       <Route element={null} path="command-center" />

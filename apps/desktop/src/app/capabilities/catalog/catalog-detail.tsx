@@ -4,7 +4,6 @@ import { CompactMarkdown } from '@/components/chat/compact-markdown'
 import { ZoomableImage } from '@/components/chat/zoomable-image'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Codicon } from '@/components/ui/codicon'
 import { DialogTitle } from '@/components/ui/dialog'
 import { Reel } from '@/components/ui/reel'
 import { RowButton } from '@/components/ui/row-button'
@@ -13,7 +12,7 @@ import { ExternalLink } from '@/lib/external-link'
 import { cn } from '@/lib/utils'
 import { usePortalShell } from '@/store/shell-variant'
 
-import { catalogIcon, CatalogImage } from './catalog-card'
+import { CatalogMonogram } from './catalog-card'
 import { catalogAuthor, type CatalogEntry, type CatalogKind, catalogDisplayName } from './catalog-data'
 import { CatalogDates, CatalogHeaderMeta, CatalogMetadata } from './catalog-metadata'
 
@@ -95,16 +94,10 @@ export function CatalogDetail({
 
   return (
     <div className={cn('min-w-0 space-y-5', dialog && 'pb-4 [&>:not(img)]:mx-4 [&>:first-child:not(img)]:mt-4')} data-catalog-detail={kind} ref={root}>
-      {entry.imageUrl && (
-        <CatalogImage
-          className={cn(
-            'aspect-[2/1] object-cover',
-            dialog ? 'w-full rounded-t-xl' : 'w-full rounded-md'
-          )}
-          key={entry.imageUrl}
-          src={entry.imageUrl}
-        />
-      )}
+      <CatalogMonogram
+        className={cn('aspect-[2/1] w-full', dialog ? 'qfl-catalog-dialog-art' : 'rounded-md')}
+        entry={entry}
+      />
       <CatalogDetailHeader action={action} dialog={dialog} entry={entry} />
 
       <p className="whitespace-pre-wrap break-words text-[length:var(--conversation-caption-font-size)] leading-relaxed text-(--ui-text-secondary)">
@@ -197,13 +190,7 @@ export function CatalogDetail({
                 key={item.id}
                 onClick={() => onRelated?.(item)}
               >
-                {item.imageUrl ? (
-                  <CatalogImage className="aspect-[2/1] w-full rounded-t-md object-contain" src={item.imageUrl} />
-                ) : (
-                  <span className="flex aspect-[2/1] w-full items-center justify-center bg-(--ui-bg-quaternary) text-(--ui-text-tertiary)">
-                    <Codicon name={catalogIcon(item.category)} size="1.25rem" />
-                  </span>
-                )}
+                <CatalogMonogram className="qfl-catalog-related-art aspect-[2/1] w-full" compact entry={item} />
                 <span className="w-full truncate px-2 pb-2 text-xs font-medium">{catalogDisplayName(item)}</span>
               </RowButton>
             ))}

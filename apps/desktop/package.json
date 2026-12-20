@@ -1,13 +1,17 @@
 {
-  "name": "hermes",
-  "productName": "Hermes",
+  "name": "quanty",
+  "productName": "Quanty",
   "private": true,
   "version": "0.0.0",
-  "description": "Native desktop shell for Hermes Agent.",
-  "author": "Nous Research",
+  "description": "Native desktop shell for Quanty — Quantrinity AI.",
+  "author": "Quantrinity",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NousResearch/hermes-agent.git"
+    "url": "https://quantrinity.in"
+  },
+  "homepage": "https://quantrinity.in",
+  "bugs": {
+    "url": "https://quantrinity.in"
   },
   "type": "module",
   "main": "dist/electron-main.mjs",

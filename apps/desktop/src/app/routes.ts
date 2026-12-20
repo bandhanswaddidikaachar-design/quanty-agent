@@ -32,6 +32,14 @@ export const PROFILES_ROUTE = '/profiles'
 export const AGENTS_ROUTE = '/agents'
 export const STARMAP_ROUTE = '/starmap'
 export const DESIGN_SYSTEM_ROUTE = '/design-system'
+export const CODE_ROUTE = '/code'
+export const DECISIONS_ROUTE = '/decisions'
+export const BRAIN_ROUTE = '/brain'
+export const ROUTINES_ROUTE = '/routines'
+export const DEVICES_ROUTE = '/devices'
+export const MARKET_ROUTE = '/market'
+export const FEED_ROUTE = '/feed'
+export const ROSTER_ROUTE = '/roster'
 
 export type AppView =
   | 'session-import'
@@ -54,6 +62,14 @@ export type AppView =
   | 'settings'
   | 'starmap'
   | 'webhooks'
+  | 'code'
+  | 'decisions'
+  | 'brain'
+  | 'routines'
+  | 'devices'
+  | 'market'
+  | 'feed'
+  | 'roster'
 
 export type AppRouteId =
   | 'session-import'
@@ -71,6 +87,14 @@ export type AppRouteId =
   | 'settings'
   | 'starmap'
   | 'webhooks'
+  | 'code'
+  | 'decisions'
+  | 'brain'
+  | 'routines'
+  | 'devices'
+  | 'market'
+  | 'feed'
+  | 'roster'
 
 export interface AppRoute {
   id: AppRouteId
@@ -93,7 +117,15 @@ export const APP_ROUTES = [
   { id: 'profiles', path: PROFILES_ROUTE, view: 'profiles' },
   { id: 'agents', path: AGENTS_ROUTE, view: 'agents' },
   { id: 'starmap', path: STARMAP_ROUTE, view: 'starmap' },
-  { id: 'design-system', path: DESIGN_SYSTEM_ROUTE, view: 'design-system' }
+  { id: 'design-system', path: DESIGN_SYSTEM_ROUTE, view: 'design-system' },
+  { id: 'code', path: CODE_ROUTE, view: 'code' },
+  { id: 'decisions', path: DECISIONS_ROUTE, view: 'decisions' },
+  { id: 'brain', path: BRAIN_ROUTE, view: 'brain' },
+  { id: 'routines', path: ROUTINES_ROUTE, view: 'routines' },
+  { id: 'devices', path: DEVICES_ROUTE, view: 'devices' },
+  { id: 'market', path: MARKET_ROUTE, view: 'market' },
+  { id: 'feed', path: FEED_ROUTE, view: 'feed' },
+  { id: 'roster', path: ROSTER_ROUTE, view: 'roster' }
 ] as const satisfies readonly AppRoute[]
 
 const APP_VIEW_BY_PATH = new Map<string, AppView>(APP_ROUTES.map(route => [route.path, route.view]))

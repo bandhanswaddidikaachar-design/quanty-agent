@@ -9,6 +9,7 @@ import { usePortalShell } from '@/store/shell-variant'
 import { $signInFailed } from '@/store/visitor-access'
 import { isAuxiliaryWindow } from '@/store/windows'
 
+import { FlagshipRail } from '@/components/flagship/FlagshipRail'
 import { SimplifiedGlobalNav } from '../chat/sidebar/simplified-global-nav'
 import { $widthClass } from '../redesign/breakpoints'
 import { setChatToolsOffRoute } from '../redesign/chat-tool-panel'
@@ -75,7 +76,7 @@ function NavigationWithChatSidebar(props: Props) {
 
   return (
     <div className="flex shrink-0" style={{ '--titlebar-height': `${titlebarHeight}px` } as CSSProperties}>
-      <SimplifiedGlobalNav {...props} />
+      <FlagshipRail footer={props.footer} />
       <ShellSheetController />
     </div>
   )

@@ -130,7 +130,7 @@ export function languageOptions(): LanguageOption[] {
   return options
 }
 
-const LOCALE_ALIASES: Record<string, BundledLocale> = {
+const LOCALE_ALIASES: Record<string, Locale> = {
   en: 'en',
   'en-us': 'en',
   en_us: 'en',
@@ -206,7 +206,15 @@ const LOCALE_ALIASES: Record<string, BundledLocale> = {
   es_419: 'es',
   spanish: 'es',
   español: 'es',
-  espanol: 'es'
+  espanol: 'es',
+  hi: 'hi',
+  'hi-in': 'hi',
+  hi_in: 'hi',
+  'hi-in-in': 'hi',
+  hindi: 'hi',
+  हिन्दी: 'hi',
+  हिंदी: 'hi',
+  'हिन्दी (भारत)': 'hi'
 }
 
 /** A language the app can render right now: bundled or registered. Aliases

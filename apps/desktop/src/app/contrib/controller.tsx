@@ -132,6 +132,7 @@ import { bindLayoutSides } from './layout-sides'
 import { FilesPane, LogsPane, ReviewPaneContent } from './panes'
 import { PluginPreviewConsentDialog } from './plugin-preview-consent-dialog'
 import { ContribShellFrame } from './shell-frame'
+import { FlagshipRoot } from '@/components/flagship/FlagshipRoot'
 import { ContribWiring, WiredPane } from './wiring'
 import { WorkspaceFrame } from './workspace-frame'
 import { WorkspacePageHeaderHostContext } from './workspace-page-header'
@@ -919,6 +920,7 @@ export function ContribController() {
               per-turn readouts stop with it. */}
           {/* Notices registered through `registerButterbar` / `useButterbar`;
               renders nothing while none are registered. */}
+          <FlagshipRoot />
           <Butterbar />
           <TermsButterbar />
           {statusbarVisible && <WiredPane part="statusbar" />}

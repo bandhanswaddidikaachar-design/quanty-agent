@@ -1,0 +1,36 @@
+[Unit]
+Description=Quanty MCP daemon (mcpd) - shared MCP supervisor on loopback 127.0.0.1:11431
+Documentation=https://github.com/milind-soni/mcpd
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/quanty-mcpd
+Environment=NODE_ENV=production
+Environment=MCPD_HOME=/opt/quanty-mcpd/state
+ExecStart=/usr/bin/node /opt/quanty-mcpd/src/cli.js start --foreground
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=false
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=512M
+TasksMax=256
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

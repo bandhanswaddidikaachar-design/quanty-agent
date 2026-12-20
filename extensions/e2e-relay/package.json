@@ -1,0 +1,14 @@
+{
+  "name": "quanty-e2e-relay",
+  "version": "1.0.0",
+  "description": "Quanty blind E2E relay wire v1 (OpenMausBot OSS Apache-2.0 paths only) with Noise NKpsk0 P-256 handshake and tail-test.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

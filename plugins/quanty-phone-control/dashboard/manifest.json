@@ -1,0 +1,9 @@
+{
+  "name": "quanty-phone-control",
+  "label": "Quanty Phone Control",
+  "description": "Host 1 command queue, policy allowlist, approvals and audit for paired Quanty Android phones.",
+  "version": "1.0.0",
+  "icon": "Smartphone",
+  "tab": { "hidden": true },
+  "api": "plugin_api.py"
+}

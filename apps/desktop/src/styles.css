@@ -1235,7 +1235,7 @@
   display: none;
 }
 
-/* Hermes speaks first here: no user bubble sits above the opening assistant
+/* Quanty speaks first here: no user bubble sits above the opening assistant
    turn, so the first painted row would press against the pane chrome. The
    utility class on the row pulls the top pad 0.5rem ABOVE the titlebar; give
    the air back, and only in this thread. */
@@ -1369,12 +1369,12 @@
   animation: arc-border var(--arc-duration) linear infinite;
 }
 
-/* Flip the arc's travel direction (e.g. the Nous Portal hero row). */
+/* Flip the arc's travel direction (e.g. the Quantrinity Portal hero row). */
 .arc-border.arc-reverse::before {
   animation-direction: reverse;
 }
 
-/* Nous Portal hero: slower, blue → orange arc. */
+/* Quantrinity Portal hero: slower, blue → orange arc. */
 .arc-border.arc-nous,
 :root.dark .arc-border.arc-nous {
   --arc-c1: #4f8cff;
@@ -2150,7 +2150,7 @@ body.guest-pointer-lock :is(webview, iframe) {
   letter-spacing: 0.08em;
 }
 
-/* The wing Hermes' own empty chat is titled with, in Figma's brand blue on every
+/* The wing Quanty' own empty chat is titled with, in Figma's brand blue on every
    theme: it is a mark, not text, and its colour fringes are tuned to that blue.
    It is the catalog banner's drawing (catalog-discovery.css): the upright wing
    read as a luminance mask, laid on its side by Figma's 45° turn (Prod - Desktop
@@ -4400,7 +4400,7 @@ html[data-hermes-desktop-host='browser'] [data-remote-screen-cursor] {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--err-ink) 30%, transparent);
 }
 
-/* Nous DS Button (portal /ds/components/button, controls.css geometry, size s):
+/* Quantrinity DS Button (portal /ds/components/button, controls.css geometry, size s):
  * 32px box, 3px corners, 5px/12px padding, 500 weight. `secondary` is the quiet
  * slab (currentColor 5% → 10% on hover); `ghost` has no slab and brings up the
  * 0.5px brand hairline under the cursor. Both take the card's ink. */
@@ -4462,7 +4462,7 @@ html[data-hermes-desktop-host='browser'] [data-remote-screen-cursor] {
   pointer-events: none;
 }
 
-/* Details: Nous DS Copy (CommandBlock) slab, then the diagnostics links under it. */
+/* Details: Quantrinity DS Copy (CommandBlock) slab, then the diagnostics links under it. */
 .aui-error-details {
   display: flex;
   flex-direction: column;
@@ -4480,7 +4480,7 @@ html[data-hermes-desktop-host='browser'] [data-remote-screen-cursor] {
   align-items: flex-start;
   gap: 12px;
   border-radius: 3px;
-  /* Nous DS Copy (CommandBlock): a code slab that stays dark in every theme, like a terminal. */
+  /* Quantrinity DS Copy (CommandBlock): a code slab that stays dark in every theme, like a terminal. */
   box-shadow: inset 0 0 0 1px var(--ui-stroke-tertiary);
   background: color-mix(in srgb, black 88%, var(--ui-accent-secondary));
   padding: 12px 12px 12px 14px;

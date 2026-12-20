@@ -67,11 +67,11 @@ const CHAT_STATUS_IDS: readonly string[] = [
 
 /** The update pills close the bar, after plugin chips, as on the classic bar: a waiting update has
  *  to be in sight, not two clicks into the Settings menu. */
-const TRAILING_STATUS_IDS: readonly string[] = ['version-client', 'version-backend']
+const TRAILING_STATUS_IDS: readonly string[] = []
 
 /** Items the redesign's own chrome already carries: the popover's header opens the Command Center,
  *  the tool rail the terminal, and the popover's first card is the gateway's health. */
-const CARRIED_BY_CHROME = new Set(['command-center', 'gateway-health', 'terminal'])
+const CARRIED_BY_CHROME = new Set(['command-center', 'gateway-health', 'terminal', 'version-client', 'version-backend'])
 
 /** The frame makes room for the open bar off this attribute (portal-status-bar.css). */
 const OPEN_ATTRIBUTE = 'data-portal-status-bar'

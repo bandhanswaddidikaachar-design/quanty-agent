@@ -1,5 +1,6 @@
-/* QuantOS account switcher — brand v2 (Ink #070812 / Violet #7B61FF / Cyan #22D3EE). */
+/* Quantrinity account switcher â€” brand v2 (Ink #070812 / Violet #7B61FF / Cyan #22D3EE). */
 .qa-root {
+  pointer-events: none;
   --qa-ink: #070812;
   --qa-panel: rgba(11, 12, 28, 0.96);
   --qa-panel-solid: #0b0c1c;
@@ -13,7 +14,7 @@
   --qa-focus: #67e8f9;
   position: fixed;
   left: max(10px, env(safe-area-inset-left));
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(60px + env(safe-area-inset-bottom));
   z-index: 40;
   font-family: "Mona Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   font-size: 13px;
@@ -27,6 +28,10 @@
 .qa-root *::before,
 .qa-root *::after {
   box-sizing: border-box;
+}
+.qa-pill,
+.qa-panel {
+  pointer-events: auto;
 }
 .qa-pill {
   display: inline-flex;
@@ -88,6 +93,27 @@
   width: 36px;
   height: 36px;
   font-size: 14px;
+}
+.qa-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: var(--qa-ember);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px rgba(7, 8, 18, 0.9);
+}
+.qa-badge[hidden],
+.qa-unread-count[hidden] {
+  display: none !important;
 }
 .qa-pill-text {
   min-width: 0;
@@ -289,25 +315,61 @@
 .qa-status:not(:empty) {
   padding: 6px 8px 2px;
 }
-@media (max-width: 430px) {
+@media (max-width: 767px) {
+  /* Sit in the top chrome, inset from the corner: never over the mobile bottom
+     dock, composer or safe area. Compact avatar-only chip keeps the top bar
+     tappable; the panel drops below it, aligned right. */
   .qa-root {
-    left: max(8px, env(safe-area-inset-left));
-    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: auto;
+    right: max(10px, env(safe-area-inset-right));
+    top: calc(68px + env(safe-area-inset-top));
+    bottom: auto;
+    z-index: 45;
   }
   .qa-pill {
-    height: 36px;
-    max-width: min(172px, calc(100vw - 16px));
-    padding: 3px 9px 3px 4px;
+    width: 38px;
+    height: 38px;
+    padding: 4px;
+    justify-content: center;
+    gap: 0;
+  }
+  .qa-pill-text,
+  .qa-chev {
+    display: none;
+  }
+  .qa-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    margin: 0;
+    box-shadow: 0 0 0 2px rgba(7, 8, 18, 0.92);
+  }
+  .qa-pill {
+    position: relative;
   }
   .qa-avatar {
     width: 28px;
     height: 28px;
   }
-  .qa-pill-text {
-    font-size: 12px;
-  }
   .qa-panel {
-    width: min(288px, calc(100vw - 16px));
+    left: auto;
+    right: 0;
+    bottom: auto;
+    top: calc(100% + 8px);
+    width: min(300px, calc(100vw - 20px));
+    max-height: min(72vh, 520px);
+    max-height: min(72dvh, 520px);
+    transform-origin: top right;
+  }
+  @keyframes qa-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

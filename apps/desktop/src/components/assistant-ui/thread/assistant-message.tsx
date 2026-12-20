@@ -14,6 +14,7 @@ import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router'
 
+import { QuickChoiceChips } from '@/components/flagship/QuickChoiceChips'
 import {
   type ComposerTarget,
   requestComposerInsert,
@@ -353,6 +354,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
             {MESSAGE_PARTS}
             <StoppedNotice />
             <AssistantStatusSlot />
+            <QuickChoiceChips />
             <AssistantPreviewEmbeds />
             <MessagePrimitive.Error>
               <ErrorCard onDismiss={onDismissError ? () => onDismissError(messageId) : undefined} />

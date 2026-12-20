@@ -179,7 +179,13 @@ describe('languages + registry', () => {
     const ids = options.map(option => option.id)
 
     expect(ids.slice(0, 9)).toEqual(Object.keys(TRANSLATIONS))
-    expect(ids.slice(9)).toEqual(['he', 'pl'])
+    expect(ids.slice(9)).toEqual(['he', 'hi', 'pl'])
+    expect(options.find(option => option.id === 'hi')).toMatchObject({
+      endonym: 'हिन्दी (भारत)',
+      englishName: 'Hindi',
+      rtl: false,
+      source: 'app'
+    })
     expect(options.find(option => option.id === 'pl')).toMatchObject({
       endonym: 'Polski',
       englishName: 'Polish',

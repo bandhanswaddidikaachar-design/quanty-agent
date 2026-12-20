@@ -186,6 +186,28 @@ function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, ver
             <VersionDetails showVersions={false} target={detailsTarget} version={version} />
           </SettingsDisclosure>
         )}
+        <SettingsDisclosure
+          description="Client, backend and host diagnostics moved here from the status bar."
+          title="Diagnostics"
+        >
+          <dl
+            className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-2 text-[length:var(--conversation-caption-font-size)]"
+            style={{ margin: 0, padding: '12px 16px' }}
+          >
+            <dt style={{ opacity: 0.6 }}>Host</dt>
+            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{typeof window !== 'undefined' ? window.location.host : '—'}</dd>
+            <dt style={{ opacity: 0.6 }}>Client</dt>
+            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{version?.clientVersion || version?.appVersion || '—'}</dd>
+            <dt style={{ opacity: 0.6 }}>Backend</dt>
+            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{version?.backendVersion || '—'}</dd>
+            <dt style={{ opacity: 0.6 }}>Platform</dt>
+            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{version?.platform || '—'}{version?.nodeVersion ? ` · Node ${version.nodeVersion}` : ''}{version?.electronVersion ? ` · Electron ${version.electronVersion}` : ''}</dd>
+            <dt style={{ opacity: 0.6 }}>Install root</dt>
+            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{version?.hermesRoot || '—'}</dd>
+            <dt style={{ opacity: 0.6 }}>Channel</dt>
+            <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{[version?.channel, version?.branch, version?.commit?.slice(0, 7)].filter(Boolean).join(' · ') || '—'}</dd>
+          </dl>
+        </SettingsDisclosure>
         {includeUninstall && <UninstallSection />}
       </SettingsOverview>
     </SettingsContent>

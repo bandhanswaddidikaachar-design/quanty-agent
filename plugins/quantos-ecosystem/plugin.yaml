@@ -1,0 +1,46 @@
+name: quantos-ecosystem
+label: QuantOS Ecosystem
+version: "2.0.0"
+description: "QuantOS ecosystem connector — read-only status tools plus OAuth-scoped QuantMail, QuantGit, QuantCooks, QuantZing and Quanty connections. Outbound writes (send email, create draft, create issue, publish post) require single-use HMAC-signed approval tickets."
+author: Quanty
+kind: standalone
+provides_tools:
+  - quantos_apps
+  - quantos_quantgit_repos
+  - quantos_quantgit_issues
+  - quantos_quantzing_feed
+  - quantos_quantmail_status
+  - quantos_app_status
+  - quantmail_list_messages
+  - quantmail_read_thread
+  - quantmail_create_draft
+  - quantmail_send_email
+  - quantmail_calendar_list
+  - quantgit_list_prs
+  - quantgit_create_issue
+  - quantcooks_list_projects
+  - quantcooks_studio_health
+  - quantzing_create_draft
+provides_hooks: []
+requires_env: []
+optional_env:
+  - name: QUANTGIT_TOKEN
+    description: "QuantGit (Gitea) access token (read:repository, read:issue; write:issue for quantgit_create_issue). Also read from /etc/quanty/quantos-ecosystem.env or $HERMES_HOME/secrets/quantos-ecosystem.env."
+    prompt: "QuantGit token (optional)"
+    password: true
+  - name: QUANTMAIL_SESSION_TOKEN
+    description: "QuantMail bearer session token for /v1/auth/me, messages, threads, drafts, send and calendar tools."
+    prompt: "QuantMail session token (optional)"
+    password: true
+  - name: QUANTY_API_KEY
+    description: "Optional Quanty API key (qk_live_...) used by quantos_app_status when probing ai.quantrinity.in/v1/models."
+    prompt: "Quanty API key (optional)"
+    password: true
+  - name: QUANTZING_ACCESS_TOKEN
+    description: "QuantZing ATProto session access token used by quantzing_create_draft (approval-gated)."
+    prompt: "QuantZing access token (optional)"
+    password: true
+  - name: QUANTCOOKS_TOKEN
+    description: "Optional QuantCooks bearer token for the configured projects API."
+    prompt: "QuantCooks token (optional)"
+    password: true

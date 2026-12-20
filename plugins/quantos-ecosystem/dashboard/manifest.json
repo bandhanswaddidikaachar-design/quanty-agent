@@ -1,0 +1,9 @@
+{
+  "name": "quantos-ecosystem",
+  "label": "QuantOS Ecosystem",
+  "description": "Live Quantrinity app connections and single-use approval decisions for QuantMail, QuantGit, QuantCooks and QuantZing",
+  "version": "2.0.0",
+  "icon": "Globe",
+  "tab": {"hidden": true},
+  "api": "plugin_api.py"
+}

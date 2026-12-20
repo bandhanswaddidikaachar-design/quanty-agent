@@ -31,6 +31,7 @@ import { atom } from 'nanostores'
 import { portalPresentation } from '@/store/shell-presentation'
 
 import { isBundledLocale, TRANSLATIONS } from './catalog'
+import { hiOverrides } from './hi'
 import { redesignCatalog } from './redesign'
 import type { Locale, Translations } from './types'
 
@@ -120,6 +121,31 @@ function makeEntry(id: Locale, registration: AppLocaleRegistration, source: AppL
     translations: registration.translations ? toTree(registration.translations, baseCatalog(id)) : undefined
   }
 }
+
+/**
+ * Built-in app languages that ship inside the desktop bundle but are not part
+ * of the `Translations` type union (`BundledLocale`): they layer over English
+ * exactly like a registered pack, so adding one never requires touching the
+ * exhaustive per-locale copy maps. हिन्दी (भारत) is the first of these.
+ */
+const BUILTIN_APP_LOCALES: ReadonlyArray<{ id: string } & AppLocaleRegistration> = [
+  {
+    id: 'hi',
+    endonym: 'हिन्दी (भारत)',
+    englishName: 'Hindi',
+    rtl: false,
+    translations: hiOverrides
+  }
+]
+
+function seedBuiltinAppLocales(): void {
+  for (const { id, ...registration } of BUILTIN_APP_LOCALES) {
+    const entry = makeEntry(id, registration, 'app')
+    entries.set(id, [...(entries.get(id) ?? []), entry])
+  }
+}
+
+seedBuiltinAppLocales()
 
 /**
  * Register (or replace) a language for one source. Returns a disposer that
@@ -296,9 +322,11 @@ export function resolveTranslations(locale: Locale, shell: ShellWording = curren
   return value
 }
 
-/** Test seam: forget every registration. */
+/** Test seam: forget every runtime registration, restoring the built-in app locales. */
 export function resetAppLocaleRegistry(): void {
   entries.clear()
+  resolved.clear()
+  seedBuiltinAppLocales()
   bump()
 }
 

@@ -1,6 +1,6 @@
 import './catalog.css'
 
-import { type CSSProperties, memo, type ReactNode, useState } from 'react'
+import { type CSSProperties, memo, type ReactNode } from 'react'
 
 import { RowButton } from '@/components/ui/row-button'
 import { cn } from '@/lib/utils'
@@ -32,19 +32,44 @@ export function catalogIcon(category: string) {
   return icons[category] ?? 'extensions'
 }
 
-export function CatalogImage({ src, className }: { src: string; className?: string }) {
-  const [failed, setFailed] = useState(false)
+function monogramFor(entry: CatalogEntry): string {
+  const source = catalogDisplayName(entry).trim() || entry.id
+  const words = source.split(/[\s_\-/]+/).filter(Boolean)
 
-  return failed ? null : (
-    <img
-      alt=""
-      className={cn('block w-full object-contain', className)}
-      decoding="async"
-      loading="lazy"
-      onError={() => setFailed(true)}
-      referrerPolicy="no-referrer"
-      src={src}
-    />
+  if (words.length >= 2) {
+    return `${words[0][0] ?? ''}${words[1][0] ?? ''}`.toUpperCase()
+  }
+
+  return source.slice(0, 2).toUpperCase()
+}
+
+function toneFor(entry: CatalogEntry): number {
+  let sum = 0
+
+  for (const char of `${entry.id}:${entry.category ?? ''}`) {
+    sum = (sum + char.charCodeAt(0)) % 4
+  }
+
+  return sum
+}
+
+/** Quantrinity geometric artwork replacing the old Greek-statue catalog imagery. */
+export function CatalogMonogram({
+  entry,
+  className,
+  compact = false
+}: {
+  entry: CatalogEntry
+  className?: string
+  compact?: boolean
+}) {
+  return (
+    <div className={cn('qfl-catalog-art', className)} data-tone={toneFor(entry)}>
+      <span className="qfl-catalog-art-mono">{monogramFor(entry)}</span>
+      {compact ? null : (
+        <span className="qfl-catalog-art-kind">{entry.category || 'Quantrinity'}</span>
+      )}
+    </div>
   )
 }
 
@@ -74,11 +99,6 @@ interface CatalogCardProps {
   style?: CSSProperties
 }
 
-const isEditorialArt = (entry: CatalogEntry) => Boolean(entry.imageUrl?.includes('official-art'))
-
-/** Every card shows its artwork, the hero included (its slot is the right 42%, see catalog-discovery.css). */
-const showsCardImage = (entry: CatalogEntry) => Boolean(entry.imageUrl)
-
 function CatalogCardFooter({ entry, action, hero }: { entry: CatalogEntry; action: ReactNode; hero: boolean }) {
   return (
     <div className="catalog-card-footer">
@@ -99,12 +119,11 @@ export const CatalogCard = memo(function CatalogCard({ entry, action, accentInde
         CARD_ACCENTS[accentIndex % CARD_ACCENTS.length]
       )}
       data-catalog-card
-      data-catalog-editorial-art={(variant !== 'hero' && isEditorialArt(entry)) || undefined}
       data-catalog-variant={variant}
       data-entry-id={entry.id}
       style={style}
     >
-      {showsCardImage(entry) && <CatalogImage className="catalog-card-image aspect-[2/1]" key={entry.imageUrl!} src={entry.imageUrl!} />}
+      <CatalogMonogram className="qfl-catalog-card-art aspect-[2/1] w-full" entry={entry} />
       {variant !== 'default' && <div className="catalog-card-topline">
         <span className="min-w-0 truncate" title={catalogAuthor(entry) || undefined}>{catalogAuthor(entry)}</span>
         {/* z-10: this slot precedes the title button, whose card-wide ::after
