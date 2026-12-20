@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -9,7 +9,7 @@ import { FlagshipMobile } from '../FlagshipMobile'
 import { FlagshipRail } from '../FlagshipRail'
 import { $mobileDrawerOpen, restoreDefaultRoster } from '../store'
 
-const dockCss = fs.readFileSync(fileURLToPath(new URL('../flagship.css', import.meta.url)), 'utf8')
+const dockCss = fs.readFileSync(path.resolve(process.cwd(), 'src/components/flagship/flagship.css'), 'utf8')
 
 function renderAt(ui: React.ReactNode, path = '/') {
   return render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>)

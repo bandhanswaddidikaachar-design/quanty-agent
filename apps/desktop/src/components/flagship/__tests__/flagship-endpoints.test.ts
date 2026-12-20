@@ -100,6 +100,7 @@ describe('flagship same-origin plugin endpoints', () => {
 
     await expect(listKnowledgeNotebooks()).rejects.toThrow('Notebook backend unavailable')
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/plugins/quantos-ecosystem/notebooks')
+    const calls = fetchMock.mock.calls as unknown as Array<[string, RequestInit?]>
+    expect(calls[0]?.[0]).toBe('/api/plugins/quantos-ecosystem/notebooks')
   })
 })

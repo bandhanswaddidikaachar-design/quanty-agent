@@ -135,7 +135,7 @@ export function ModelMenuPanel({ onFollowDefaultModel, ...props }: ModelMenuPane
                   )}
                   key={tier.id}
                   onClick={() => {
-                    const pickToken = controller.beginSelect()
+                    const pickToken = controller.beginSelect?.()
                     void controller.select(tier.id, tierProvider, pickToken)
                     closeMenu?.()
                   }}
