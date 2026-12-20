@@ -19,8 +19,8 @@ from typing import Any, Callable
 from urllib.parse import urlsplit
 
 try:  # loaded as a plugin package
-    from . import store as store_mod
-    from .schemas import TOOL_NAMES, TOOL_SPECS, TOOLSET, tool_schema
+    from . import phone_store as store_mod
+    from .phone_schemas import TOOL_NAMES, TOOL_SPECS, TOOLSET, tool_schema
 except ImportError:  # loaded standalone (tests / dashboard sibling loader)
     import importlib.util
     import sys
@@ -43,8 +43,8 @@ except ImportError:  # loaded standalone (tests / dashboard sibling loader)
             raise
         return module
 
-    store_mod = _load_sibling("store")  # type: ignore
-    _schemas = _load_sibling("schemas")
+    store_mod = _load_sibling("phone_store")  # type: ignore
+    _schemas = _load_sibling("phone_schemas")
     TOOL_NAMES = _schemas.TOOL_NAMES
     TOOL_SPECS = _schemas.TOOL_SPECS
     TOOLSET = _schemas.TOOLSET

@@ -106,7 +106,7 @@ export function PortalVoiceGlow({
   const level = useStore(levelStore)
   const live = active && !muted
   const speaking = status === 'speaking'
-  // The meter follows the INPUT, so it rests at zero while Hermes speaks. Give the glow a gentle
+  // The meter follows the INPUT, so it rests at zero while Quanty speaks. Give the glow a gentle
   // floor then (the CSS pulse carries the motion) instead of pinning it at the minimum.
   const normalized = live ? Math.min(1, Math.max(speaking ? 0.3 : 0, level)) : 0
 
@@ -151,7 +151,7 @@ interface PortalVoiceStripProps {
   profile?: null | string
 }
 
-/** Talk to Hermes while it runs: avatar, spoken state, the mic's waveform, Mute, End. */
+/** Talk to Quanty while it runs: avatar, spoken state, the mic's waveform, Mute, End. */
 export function PortalVoiceStrip({ connectionId, conversation, disabled, profile }: PortalVoiceStripProps) {
   const { t } = useI18n()
   const c = t.composer

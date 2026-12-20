@@ -47,9 +47,9 @@ def _load_sibling(stem: str):
     return module
 
 
-_store_mod = _load_sibling("store")
-_schemas_mod = _load_sibling("schemas")
-_tools_mod = _load_sibling("tools")
+_store_mod = _load_sibling("phone_store")
+_schemas_mod = _load_sibling("phone_schemas")
+_tools_mod = _load_sibling("phone_tools")
 
 router = APIRouter()
 

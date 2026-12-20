@@ -39,6 +39,10 @@ import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
 s = s.replace('href="./apple-touch-icon.png"', 'href="/apple-touch-icon.png"')
+s = s.replace('content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"', 'content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover"')
+s = s.replace('href="./icon.svg"', 'href="/icon.svg"')
+s = s.replace('href="./manifest.webmanifest"', 'href="/manifest.webmanifest"')
+s = s.replace('href="./icon-192.png"', 'href="/icon-192.png"')
 if 'href="/quantos-account.css?v=48a"' not in s:
     s = s.replace('  </head>', '      <link rel="stylesheet" href="/quantos-account.css?v=48a" />\n  </head>', 1)
 if 'src="/quantos-account.js?v=48a"' not in s:

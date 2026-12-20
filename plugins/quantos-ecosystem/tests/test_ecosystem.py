@@ -19,7 +19,7 @@ if str(PLUGIN_ROOT) not in sys.path:
     sys.path.insert(0, str(PLUGIN_ROOT))
 
 import ecosystem_core as core  # noqa: E402
-import tools  # noqa: E402
+import ecosystem_tools as tools  # noqa: E402
 
 
 class FakeTransport:

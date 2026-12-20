@@ -1568,7 +1568,7 @@
   opacity: 0.45;
 }
 
-/* ── Talk to Hermes (yuna-proto-4-talk) ───────────────────────────────────── */
+/* ── Talk to Quanty (yuna-proto-4-talk) ───────────────────────────────────── */
 :root[data-shell='portal'] [data-portal-composer] .portal-voice-strip {
   position: relative;
   z-index: 1;

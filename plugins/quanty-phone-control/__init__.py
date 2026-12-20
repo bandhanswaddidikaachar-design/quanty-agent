@@ -16,9 +16,9 @@ __all__ = ["register"]
 def register(ctx) -> None:
     try:
         try:
-            from .tools import register_tools
+            from .phone_tools import register_tools
         except ImportError:
-            from tools import register_tools  # type: ignore
+            from phone_tools import register_tools  # type: ignore
         register_tools(ctx)
     except Exception:
         logger.warning("quanty-phone-control: failed to register tools", exc_info=True)

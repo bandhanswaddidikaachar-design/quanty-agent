@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import schemas, tools
+from . import quantcode_schemas as schemas, quantcode_tools as tools
 
 _TOOLS = (
     ("quantcode_list_repos", schemas.QUANTCODE_LIST_REPOS, tools.quantcode_list_repos),

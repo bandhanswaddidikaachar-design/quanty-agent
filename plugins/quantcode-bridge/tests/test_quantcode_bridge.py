@@ -20,7 +20,7 @@ if str(PLUGIN_ROOT) not in sys.path:
     sys.path.insert(0, str(PLUGIN_ROOT))
 
 import bridge_core as core  # noqa: E402
-import tools  # noqa: E402
+import quantcode_tools as tools  # noqa: E402
 
 
 class FakeTransport:

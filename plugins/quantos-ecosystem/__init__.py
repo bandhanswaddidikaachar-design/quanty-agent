@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import schemas, tools
+from . import ecosystem_schemas as schemas, ecosystem_tools as tools
 
 _TOOLS = (
     ("quantos_apps", schemas.QUANTOS_APPS, tools.quantos_apps),

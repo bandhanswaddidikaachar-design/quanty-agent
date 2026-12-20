@@ -95,9 +95,9 @@ def _load_plugin_api():
     return module
 
 
-import store as store_mod  # noqa: E402
-import tools as tools_mod  # noqa: E402
-import schemas as schemas_mod  # noqa: E402
+import phone_store as store_mod  # noqa: E402
+import phone_tools as tools_mod  # noqa: E402
+import phone_schemas as schemas_mod  # noqa: E402
 
 TEST_SECRET = "unit-test-ticket-secret-0123456789abcdef"
 ALLOWED_PKG = "com.example.browser"

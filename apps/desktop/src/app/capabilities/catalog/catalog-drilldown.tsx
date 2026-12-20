@@ -162,7 +162,7 @@ export function useCatalogDrilldown({
   return { active, back, closed, drill, reset }
 }
 
-/** The drilled category's own page head (HADESK-387): Hermes Market › <Category>, H1 at 48, and
+/** The drilled category's own page head (HADESK-387): Quanty Market › <Category>, H1 at 48, and
  *  the category's description over the row count. */
 export function CatalogDrilldownHead({
   active,

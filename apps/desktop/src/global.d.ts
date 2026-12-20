@@ -51,7 +51,7 @@ declare global {
         connectionId?: null | string
         profile?: null | string
         /** True only for the user's own open (the store's foreground dial): the one dial that may
-         *  wake a sleeping Hermes Cloud machine. Every other caller (reconnects, probes, boot,
+         *  wake a sleeping Quanty Cloud machine. Every other caller (reconnects, probes, boot,
          *  plugins, voice) leaves it unset and never wakes one. */
         wake?: boolean
       }) => Promise<HermesConnection>
@@ -61,7 +61,7 @@ declare global {
           connectionId?: null | string
           profile?: null | string
           /** The store's dial says whether it is the user's own open (true) or automatic (false):
-           *  an automatic one never wakes a sleeping Hermes Cloud machine, and only the user's own
+           *  an automatic one never wakes a sleeping Quanty Cloud machine, and only the user's own
            *  reconnect may re-ask a refused Cloud sign-in. */
           wake?: boolean
         },
@@ -132,7 +132,7 @@ declare global {
       // `onBrowserPopoutClosed` so the caller can dock the tab again.
       openBrowserWindow?: (tabId: string) => Promise<{ ok: boolean; error?: string }>
       // Cross-window renderer relay (pop-out Browser ↔ chat windows). Electron
-      // main relays opaque payloads to the other Hermes renderer windows;
+      // main relays opaque payloads to the other Quanty renderer windows;
       // renderer code keeps the destination exact and rejects anything not
       // addressed to its window.
       windowRelay?: {
@@ -311,7 +311,7 @@ declare global {
         options?: DesktopOauthLoginOptions
       ) => Promise<DesktopOauthLoginResult>
       oauthLogoutConnectionConfig: (remoteUrl: string) => Promise<DesktopOauthLogoutResult>
-      // Hermes Cloud: one system-browser sign-in powers discovery + silent
+      // Quanty Cloud: one system-browser sign-in powers discovery + silent
       // per-agent sign-in (portal token exchange). `agentId` is an optional
       // hint; main honours it only when it matches portal discovery.
       cloud: {
@@ -326,7 +326,7 @@ declare global {
         // `org` picks a team for the Webapp's gateway-side discovery; Desktop ignores it.
         discover: (org?: string) => Promise<DesktopCloudDiscoverResult>
         agentSignIn: (dashboardUrl: string, agentId?: string) => Promise<DesktopCloudAgentSignInResult>
-        // Every Nous account the attached gateway holds and its machines (electron/cloud-machines-types.ts).
+        // Every Quantrinity account the attached gateway holds and its machines (electron/cloud-machines-types.ts).
         // The Webapp's browser bridge sets the renderer REST client here; native Desktop resolves the
         // same client through cloudMachinesBridge() (src/app/settings/cloud-machines-state.ts).
         machines?: CloudMachinesBridge
@@ -591,7 +591,7 @@ declare global {
         onChanged: (callback: (payload: { level: number; percent: number }) => void) => () => void
       }
       revealLogs: () => Promise<{ ok: boolean; path: string; error?: string }>
-      /** One-shot: what Hermes recovered from since the renderer last asked (renderer reload, unclean last quit). */
+      /** One-shot: what Quanty recovered from since the renderer last asked (renderer reload, unclean last quit). */
       takeCrashRecoveryNotices?: () => Promise<
         Array<
           | { kind: 'renderer-recovered'; reason: string; at: number }
@@ -773,14 +773,14 @@ declare global {
         callback: (payload: { kind: string; name: string; params: Record<string, string> }) => void
       ) => () => void
       signalDeepLinkReady?: () => Promise<{ ok: boolean }>
-      /** A pop-out's Sign in to Nous: the main window runs it. */
+      /** A pop-out's Sign in to Quantrinity: the main window runs it. */
       requestCloudSignIn?: () => void
       /** The main window's half: whether a pop-out's sign-in request is queued (and take it). */
       takeCloudSignInRequest?: () => Promise<boolean>
       onCloudSignInRequested?: (callback: () => void) => () => void
-      /** The main window's Cloud Nous sign-in succeeded: tell every window. */
+      /** The main window's Cloud Quantrinity sign-in succeeded: tell every window. */
       cloudSignInDone?: () => void
-      /** Every window: the Cloud Nous sign-in succeeded (a parked Cloud machine redials). */
+      /** Every window: the Cloud Quantrinity sign-in succeeded (a parked Cloud machine redials). */
       onCloudSignedIn?: (callback: () => void) => () => void
       probePluginRepo?: (payload: {
         identifier?: string
@@ -969,7 +969,7 @@ export interface HermesTerminalSession {
   id: string
   shell: string
   /** No shell was started: the tab's gateway was removed (`missing`), has no
-   *  shell transport (`no-shell`), or runs a Hermes that predates remote host
+   *  shell transport (`no-shell`), or runs a Quanty that predates remote host
    *  terminals (`too-old`). */
   unavailable?: 'missing' | 'no-shell' | 'too-old' | 'unresolved'
   /** Server-owned process and replay; do not restore renderer scrollback. */
@@ -1335,7 +1335,7 @@ export interface DesktopActiveProfile {
 
 export interface DesktopConnectionConfig {
   envOverride: boolean
-  // The saved connection mode. 'cloud' is a Hermes Cloud connection: it carries
+  // The saved connection mode. 'cloud' is a Quanty Cloud connection: it carries
   // a remote-shaped block (remoteUrl = the selected agent's dashboardUrl,
   // remoteAuthMode 'oauth') but is remembered as cloud so settings reopens into
   // the cloud picker. Resolution treats cloud exactly as remote
@@ -1358,7 +1358,7 @@ export interface DesktopConnectionConfig {
   // encryption is opted out — plain text is the chosen mode there.
   remoteTokenPlainText: boolean
   remoteUrl: string
-  // For a 'cloud' connection: the persisted Hermes Cloud org (slug or id) the
+  // For a 'cloud' connection: the persisted Quanty Cloud org (slug or id) the
   // connected instance was discovered under, so Settings → Gateway can reopen
   // into that org. Empty string for remote/local.
   cloudOrg: string
@@ -1405,7 +1405,7 @@ export interface DesktopConnectionConfigInput {
   // user opt-in from the renderer.
   allowPlainTextToken?: boolean
   remoteUrl?: string
-  // For a 'cloud' connection: the selected Hermes Cloud org (slug or id) to
+  // For a 'cloud' connection: the selected Quanty Cloud org (slug or id) to
   // persist so Settings can reopen into it. Ignored for remote/local modes.
   cloudOrg?: string
   cloudName?: string
@@ -1475,7 +1475,7 @@ export interface DesktopRegistryConnection {
   // connections sharing it are one physical backend registered under two
   // addresses (display-only "Same backend as …" hint in Settings).
   installId?: string
-  // Hermes Cloud machine sync: the account (`${userId}:${orgId}`, CloudAccount.id) and the
+  // Quanty Cloud machine sync: the account (`${userId}:${orgId}`, CloudAccount.id) and the
   // portal machine this row stands for, and whether the sync saved it (vs adopted a row the
   // user saved by hand). See electron/cloud-machines-types.ts.
   cloudAccountId?: string
@@ -1690,7 +1690,7 @@ export interface DesktopOauthLogoutResult {
   connected: boolean
 }
 
-// --- Hermes Cloud ---
+// --- Quanty Cloud ---
 
 export interface DesktopCloudStatus {
   // The portal base URL the desktop talks to (default or env-overridden).
@@ -1700,7 +1700,7 @@ export interface DesktopCloudStatus {
   signedIn: boolean
 }
 
-// A discovered Hermes Cloud agent — the trimmed DTO from NAS GET /api/agents.
+// A discovered Quanty Cloud agent — the trimmed DTO from NAS GET /api/agents.
 export interface DesktopCloudAgent {
   id: string
   name: string
@@ -1743,7 +1743,7 @@ export interface DesktopBootProgress {
   /** The kind of the error main reported, when it has one the overlay reads (an SSH gateway attach failure). */
   errorKind?: string | null
   fakeMode: boolean
-  /** True when the boot failure is a Nous Cloud agent that is down (HTTP 502/503/504). */
+  /** True when the boot failure is a Quantrinity Cloud agent that is down (HTTP 502/503/504). */
   isCloudBackendDown?: boolean
   message: string
   phase: string
