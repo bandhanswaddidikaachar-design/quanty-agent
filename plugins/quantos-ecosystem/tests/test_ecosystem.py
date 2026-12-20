@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import hashlib
+import hmac
 import json
 import os
 import sys
@@ -20,6 +23,29 @@ if str(PLUGIN_ROOT) not in sys.path:
 
 import ecosystem_core as core  # noqa: E402
 import ecosystem_tools as tools  # noqa: E402
+
+TEST_ENGINE_SECRET = "wave48-test-engine-session-secret-0123456789"
+
+
+def verify_engine_token(test, token, secret=TEST_ENGINE_SECRET, expected_owner="owner@quantrinity.in", expected_tenant="quanty"):
+    test.assertIsInstance(token, str)
+    payload_b64, sep, signature = token.partition(".")
+    test.assertEqual(sep, ".")
+    test.assertNotIn("=", token)
+    test.assertNotIn("+", token)
+    test.assertNotIn("/", token)
+    expected = base64.urlsafe_b64encode(
+        hmac.new(secret.encode("utf-8"), payload_b64.encode("utf-8"), hashlib.sha256).digest()
+    ).decode("ascii").rstrip("=")
+    test.assertTrue(hmac.compare_digest(expected, signature))
+    padded = payload_b64 + "=" * (-len(payload_b64) % 4)
+    claims = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8"))
+    test.assertEqual(claims["tenantId"], expected_tenant)
+    test.assertEqual(claims["ownerId"], expected_owner)
+    test.assertIsInstance(claims["iat"], int)
+    test.assertIsInstance(claims["exp"], int)
+    test.assertEqual(claims["exp"] - claims["iat"], 12 * 60 * 60)
+    return claims
 
 
 class FakeTransport:
@@ -70,6 +96,12 @@ class FakeRouter:
     def post(self, path):
         return self._add("POST", path)
 
+    def put(self, path):
+        return self._add("PUT", path)
+
+    def delete(self, path):
+        return self._add("DELETE", path)
+
 
 def load_plugin_api(plugin_root: Path, module_name: str):
     if "fastapi" not in sys.modules:
@@ -83,7 +115,17 @@ def load_plugin_api(plugin_root: Path, module_name: str):
                 self.content = content
                 self.status_code = status_code
 
+        class StreamingResponse:
+            def __init__(self, content=None, status_code=200, media_type=None, headers=None, **kwargs):
+                self.content = content
+                self.status_code = status_code
+                self.media_type = media_type
+                self.headers = dict(headers or {})
+                if media_type:
+                    self.headers.setdefault("content-type", f"{media_type}; charset=utf-8")
+
         fake_responses.JSONResponse = JSONResponse
+        fake_responses.StreamingResponse = StreamingResponse
         fake_fastapi.responses = fake_responses
         sys.modules["fastapi"] = fake_fastapi
         sys.modules["fastapi.responses"] = fake_responses
@@ -450,14 +492,14 @@ class DashboardRouteTests(unittest.TestCase):
         cls.api = load_plugin_api(PLUGIN_ROOT, "quantos_ecosystem_test_plugin_api")
         cls.api_core = cls.api.core
 
-    def _route(self, path):
+    def _route(self, path, method=None):
         for route in self.api.router.routes:
-            if route.path == path:
+            if route.path == path and (method is None or method in route.methods):
                 return route.endpoint
-        raise AssertionError(f"route not found: {path}")
+        raise AssertionError(f"route not found: {method or ''} {path}")
 
     def test_unauthenticated_and_spoofed_headers_are_rejected(self):
-        spy_headers = {"x-quant-user": "admin", "x-quant-actor-sub": "root", "x-quant-tenant": "quantrinity"}
+        spy_headers = {"x-quant-user": "admin", "x-quant-actor-sub": "root", "x-quant-tenant": "quantrinity", "x-quant-owner": "root", "authorization": "Bearer forged"}
         self.assertEqual(self._route("/connections")(FakeRequest(headers=spy_headers)).status_code, 401)
         self.assertEqual(response_json(self._route("/connections")(FakeRequest(headers=spy_headers)))["error"], "unauthorized")
         self.assertEqual(self._route("/approvals")(FakeRequest(headers=spy_headers)).status_code, 401)
@@ -465,6 +507,33 @@ class DashboardRouteTests(unittest.TestCase):
         self.assertEqual(approve_resp.status_code, 401)
         reject_resp = asyncio.run(self._route("/approvals/{approval_id}/reject")(approval_id="apr_x.y", request=FakeRequest(headers=spy_headers)))
         self.assertEqual(reject_resp.status_code, 401)
+        steer_resp = asyncio.run(self._route("/approvals/{approval_id}/steer")(approval_id="apr_x.y", request=FakeRequest(headers=spy_headers, body={"instruction": "focus"})))
+        self.assertEqual(steer_resp.status_code, 401)
+        for path, method, endpoint_kwargs, request_kwargs in (
+            ("/notebooks", "GET", {}, {}),
+            ("/notebooks", "POST", {}, {"body": {"notebookId": "nb"}}),
+            ("/notebooks/{path:path}", "GET", {"path": "nb1"}, {}),
+            ("/notebooks/{path:path}", "POST", {"path": "nb1/documents"}, {"body": {"doc": {}}}),
+            ("/notebooks/{path:path}", "PUT", {"path": "nb1"}, {"body": {}}),
+            ("/notebooks/{path:path}", "DELETE", {"path": "nb1"}, {}),
+            ("/freefall/runs", "GET", {}, {}),
+            ("/freefall/runs", "POST", {}, {"body": {"goal": "x"}}),
+            ("/freefall/runs/{run_id}", "GET", {"run_id": "ffr_1"}, {}),
+            ("/freefall/runs/{run_id}/events", "GET", {"run_id": "ffr_1"}, {}),
+            ("/freefall/runs/{run_id}/pause", "POST", {"run_id": "ffr_1"}, {"body": {}}),
+            ("/freefall/runs/{run_id}/resume", "POST", {"run_id": "ffr_1"}, {"body": {}}),
+            ("/freefall/runs/{run_id}/steer", "POST", {"run_id": "ffr_1"}, {"body": {"instruction": "x"}}),
+            ("/freefall/runs/{run_id}/ripcord", "POST", {"run_id": "ffr_1"}, {"body": {}}),
+            ("/freefall/runs/{run_id}/blackbox", "GET", {"run_id": "ffr_1"}, {}),
+            ("/freefall/tickets/issue", "POST", {}, {"body": {}}),
+            ("/freefall/tickets/consume", "POST", {}, {"body": {}}),
+            ("/freefall/health", "GET", {}, {}),
+            ("/council/deliberate", "POST", {}, {"body": {"question": "x"}}),
+        ):
+            fn = self._route(path, method)
+            resp = asyncio.run(fn(request=FakeRequest(headers=spy_headers, **request_kwargs), **endpoint_kwargs))
+            self.assertEqual(resp.status_code, 401, f"{method} {path}")
+            self.assertEqual(response_json(resp)["error"], "unauthorized", f"{method} {path}")
 
     def test_connections_live_shape(self):
         with Sandbox():
@@ -520,6 +589,359 @@ class DashboardRouteTests(unittest.TestCase):
                 self.assertEqual(response_json(rejected)["status"], "rejected")
                 replay_reject = asyncio.run(reject(approval_id=second["approval_id"], request=FakeRequest(state=verified_state(), body={})))
                 self.assertEqual(replay_reject.status_code, 409)
+
+    def test_steer_approval_route_lifecycle(self):
+        with Sandbox():
+            store = core.get_store()
+            approval = store.create(
+                kind="quantmail_send",
+                action="quantmail_send_email",
+                title="Send",
+                summary="Send",
+                risk="high",
+                payload={"to": "a@example.com", "subject": "x", "body": ""},
+            )
+            steer = self._route("/approvals/{approval_id}/steer")
+            empty = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={"instruction": "  "})))
+            self.assertEqual(empty.status_code, 400)
+            missing = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={})))
+            self.assertEqual(missing.status_code, 400)
+            bad_id = asyncio.run(steer(approval_id="apr_missing.deadbeef", request=FakeRequest(state=verified_state(), body={"instruction": "Do X"})))
+            self.assertEqual(bad_id.status_code, 404)
+
+            ok = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={"instruction": "  Keep it short  "})))
+            self.assertEqual(ok.status_code, 200)
+            data = response_json(ok)
+            self.assertTrue(data["ok"])
+            self.assertEqual(data["status"], "steered")
+            self.assertEqual(data["approval_id"], approval["id"])
+            self.assertEqual(data["approval"]["id"], approval["id"])
+            self.assertEqual(data["approval"]["status"], "steered")
+            self.assertEqual(data["approval"]["instruction"], "Keep it short")
+            self.assertEqual(data["instruction"], "Keep it short")
+            self.assertEqual(data["approval"]["steered_by"], "owner@quantrinity.in")
+            stored = store.get(approval["id"])
+            self.assertEqual(stored["status"], "steered")
+            self.assertEqual(stored["instruction"], "Keep it short")
+            audit = store.audit_log(50)
+            self.assertTrue(any(entry["event"] == "approval_steered" for entry in audit))
+
+            replay = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={"instruction": "Again"})))
+            self.assertEqual(replay.status_code, 409)
+            approve = self._route("/approvals/{approval_id}/approve")
+            reject = self._route("/approvals/{approval_id}/reject")
+            self.assertEqual(asyncio.run(approve(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={}))).status_code, 409)
+            self.assertEqual(asyncio.run(reject(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={}))).status_code, 409)
+
+            expired = store.create(
+                kind="quantmail_send",
+                action="quantmail_send_email",
+                title="Expired",
+                summary="Expired",
+                risk="high",
+                payload={"to": "a@example.com", "subject": "x", "body": ""},
+                ttl_seconds=-5,
+            )
+            expired_resp = asyncio.run(steer(approval_id=expired["id"], request=FakeRequest(state=verified_state(), body={"instruction": "Too late"})))
+            self.assertEqual(expired_resp.status_code, 410)
+            self.assertEqual(response_json(expired_resp)["status"], "expired")
+
+    def test_mint_engine_token_claims_and_signature(self):
+        with Sandbox():
+            token = core.mint_engine_token("alice@quantrinity.in", secret=TEST_ENGINE_SECRET, now=1700000000)
+            self.assertIsNotNone(token)
+            claims = verify_engine_token(self, token, expected_owner="alice@quantrinity.in")
+            self.assertEqual(claims["iat"], 1700000000)
+            self.assertEqual(claims["exp"], 1700000000 + 43200)
+            self.assertIsNone(core.mint_engine_token("alice@quantrinity.in", secret=""))
+            self.assertIsNone(core.mint_engine_token("", secret=TEST_ENGINE_SECRET))
+            os.environ["QUANT_MUSE_SESSION_SECRET"] = TEST_ENGINE_SECRET
+            env_token = core.mint_engine_token("alice@quantrinity.in", now=1700000000)
+            self.assertEqual(env_token, token)
+
+    def test_engine_proxy_503_when_secret_missing(self):
+        with Sandbox():
+            os.environ["QUANT_AI_ENGINE_URL"] = "http://127.0.0.1:9130"
+            transport = FakeTransport()
+            with mock.patch.object(core, "_transport", transport), mock.patch.object(self.api_core, "_transport", transport):
+                resp = asyncio.run(self._route("/notebooks", "GET")(request=FakeRequest(state=verified_state())))
+                self.assertEqual(resp.status_code, 503)
+                self.assertEqual(response_json(resp)["error"], "engine not configured")
+                resp2 = asyncio.run(self._route("/freefall/runs", "GET")(request=FakeRequest(state=verified_state())))
+                self.assertEqual(resp2.status_code, 503)
+                resp3 = asyncio.run(self._route("/council/deliberate", "POST")(request=FakeRequest(state=verified_state(), body={"question": "x"})))
+                self.assertEqual(resp3.status_code, 503)
+                self.assertEqual(len(transport.calls), 0)
+
+    def test_notebooks_proxy_routes_forward_with_minted_token(self):
+        with Sandbox():
+            os.environ["QUANT_MUSE_SESSION_SECRET"] = TEST_ENGINE_SECRET
+            os.environ["QUANT_AI_ENGINE_URL"] = "http://127.0.0.1:9130"
+            responses_seen = []
+
+            def handler(call, timeout):
+                url = call["url"]
+                method = call["method"]
+                if "forbidden" in url:
+                    return 403, {}, json.dumps({"error": {"code": "FORBIDDEN", "message": "nope"}}).encode()
+                if method == "GET" and "/v1/knowledge/notebooks?" in url:
+                    return 200, {}, json.dumps({"caller": {"tenantId": "quanty"}, "notebooks": [{"notebookId": "nb1"}], "count": 1}).encode()
+                if method == "POST" and url.startswith("http://127.0.0.1:9130/v1/knowledge/notebooks?"):
+                    return 201, {}, json.dumps({"notebookId": {"id": "nb1"}}).encode()
+                if method == "GET" and "/v1/knowledge/notebooks/nb1/documents" in url:
+                    return 200, {}, json.dumps({"notebookId": "nb1", "documents": [], "count": 0}).encode()
+                if method == "POST" and url.endswith("/v1/knowledge/notebooks/nb1/documents"):
+                    return 201, {}, json.dumps({"ok": True, "notebookId": "nb1"}).encode()
+                if method == "PUT" and url.endswith("/v1/knowledge/notebooks/nb1"):
+                    return 200, {}, json.dumps({"ok": True, "updated": True}).encode()
+                if method == "DELETE" and url.endswith("/v1/knowledge/notebooks/nb1"):
+                    return 200, {}, json.dumps({"ok": True, "deleted": True}).encode()
+                return 404, {}, json.dumps({"error": {"code": "NOT_FOUND"}}).encode()
+
+            transport = FakeTransport(handler)
+            with mock.patch.object(core, "_transport", transport), mock.patch.object(self.api_core, "_transport", transport):
+                listed = asyncio.run(self._route("/notebooks", "GET")(request=FakeRequest(state=verified_state(), query={"workspaceId": "ws1", "token": "client-token"})))
+                self.assertEqual(listed.status_code, 200)
+                self.assertEqual(response_json(listed)["count"], 1)
+                call = transport.calls[-1]
+                self.assertEqual(call["method"], "GET")
+                self.assertEqual(call["url"], "http://127.0.0.1:9130/v1/knowledge/notebooks?workspaceId=ws1")
+                auth = call["headers"].get("authorization", "")
+                self.assertTrue(auth.startswith("Bearer "))
+                token = auth.split(" ", 1)[1]
+                verify_engine_token(self, token)
+                responses_seen.append(json.dumps(response_json(listed)))
+
+                payload = {"notebookId": "nb1", "scope": {"workspaceId": "ws1", "visibility": "personal"}}
+                created = asyncio.run(self._route("/notebooks", "POST")(request=FakeRequest(state=verified_state(), query={"workspaceId": "ws1"}, body=payload)))
+                self.assertEqual(created.status_code, 201)
+                call = transport.calls[-1]
+                self.assertEqual(call["method"], "POST")
+                self.assertEqual(call["url"], "http://127.0.0.1:9130/v1/knowledge/notebooks?workspaceId=ws1")
+                self.assertEqual(json.loads(call["body"]), payload)
+                self.assertTrue(call["headers"].get("authorization", "").startswith("Bearer "))
+                responses_seen.append(json.dumps(response_json(created)))
+
+                docs = asyncio.run(self._route("/notebooks/{path:path}", "GET")(path="nb1/documents", request=FakeRequest(state=verified_state(), query={"limit": "5"})))
+                self.assertEqual(docs.status_code, 200)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/v1/knowledge/notebooks/nb1/documents?limit=5")
+                self.assertEqual(response_json(docs)["notebookId"], "nb1")
+
+                doc_payload = {"doc": {"id": "d1", "title": "Doc", "content": "hello"}}
+                added = asyncio.run(self._route("/notebooks/{path:path}", "POST")(path="nb1/documents", request=FakeRequest(state=verified_state(), body=doc_payload)))
+                self.assertEqual(added.status_code, 201)
+                self.assertEqual(transport.calls[-1]["method"], "POST")
+                self.assertEqual(json.loads(transport.calls[-1]["body"]), doc_payload)
+
+                updated = asyncio.run(self._route("/notebooks/{path:path}", "PUT")(path="nb1", request=FakeRequest(state=verified_state(), body={"freshnessTtlMs": 1000})))
+                self.assertEqual(updated.status_code, 200)
+                self.assertEqual(transport.calls[-1]["method"], "PUT")
+                self.assertTrue(transport.calls[-1]["url"].endswith("/v1/knowledge/notebooks/nb1"))
+                self.assertEqual(json.loads(transport.calls[-1]["body"]), {"freshnessTtlMs": 1000})
+
+                deleted = asyncio.run(self._route("/notebooks/{path:path}", "DELETE")(path="nb1", request=FakeRequest(state=verified_state())))
+                self.assertEqual(deleted.status_code, 200)
+                self.assertEqual(transport.calls[-1]["method"], "DELETE")
+                self.assertEqual(transport.calls[-1]["body"], "")
+                responses_seen.append(json.dumps(response_json(deleted)))
+
+                before = len(transport.calls)
+                bad_path = asyncio.run(self._route("/notebooks/{path:path}", "GET")(path="nb1/../secret", request=FakeRequest(state=verified_state())))
+                self.assertEqual(bad_path.status_code, 400)
+                self.assertEqual(response_json(bad_path)["error"], "invalid_notebook_path")
+                self.assertEqual(len(transport.calls), before)
+
+                forbidden = asyncio.run(self._route("/notebooks/{path:path}", "GET")(path="forbidden", request=FakeRequest(state=verified_state())))
+                self.assertEqual(forbidden.status_code, 403)
+                self.assertEqual(response_json(forbidden)["error"]["code"], "FORBIDDEN")
+                responses_seen.append(json.dumps(response_json(forbidden)))
+
+                for body_text in responses_seen:
+                    self.assertNotIn(token, body_text)
+
+    def test_freefall_and_council_proxy_routes(self):
+        with Sandbox():
+            os.environ["QUANT_MUSE_SESSION_SECRET"] = TEST_ENGINE_SECRET
+            os.environ["QUANT_AI_ENGINE_URL"] = "http://127.0.0.1:9130"
+            responses_seen = []
+
+            def handler(call, timeout):
+                url = call["url"]
+                method = call["method"]
+                if method == "GET" and url.startswith("http://127.0.0.1:9130/v1/freefall/runs?"):
+                    return 200, {}, json.dumps({"runs": [], "count": 0}).encode()
+                if method == "POST" and url == "http://127.0.0.1:9130/v1/freefall/runs":
+                    return 201, {}, json.dumps({"run": {"runId": "ffr_1"}}).encode()
+                if method == "GET" and url.endswith("/v1/freefall/runs/ffr_1/blackbox"):
+                    return 200, {}, json.dumps({"runId": "ffr_1", "count": 0, "verification": {"ok": True}}).encode()
+                if method == "POST" and any(url.endswith(f"/v1/freefall/runs/ffr_1/{action}") for action in ("pause", "resume", "steer", "ripcord")):
+                    return 200, {}, json.dumps({"ok": True, "run": {"runId": "ffr_1"}}).encode()
+                if method == "POST" and url.endswith("/v1/freefall/tickets/issue"):
+                    return 201, {}, json.dumps({"ticket": {"id": "tkt_1"}}).encode()
+                if method == "POST" and url.endswith("/v1/freefall/tickets/consume"):
+                    return 409, {}, json.dumps({"error": {"code": "TICKET_REPLAYED", "message": "replayed"}}).encode()
+                if method == "GET" and url == "http://127.0.0.1:9130/health":
+                    return 200, {}, json.dumps({"status": "ok", "service": "quant-ai"}).encode()
+                if method == "POST" and url.endswith("/v1/council/deliberate"):
+                    return 200, {}, json.dumps({"ok": True, "verdict": "ship"}).encode()
+                if method == "GET" and url.endswith("/v1/freefall/runs/ffr_1"):
+                    return 200, {}, json.dumps({"run": {"runId": "ffr_1", "status": "running"}}).encode()
+                return 404, {}, json.dumps({"error": {"code": "NOT_FOUND"}}).encode()
+
+            transport = FakeTransport(handler)
+            with mock.patch.object(core, "_transport", transport), mock.patch.object(self.api_core, "_transport", transport):
+                listed = asyncio.run(self._route("/freefall/runs", "GET")(request=FakeRequest(state=verified_state(), query={"status": "paused"})))
+                self.assertEqual(listed.status_code, 200)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/v1/freefall/runs?status=paused")
+                responses_seen.append(json.dumps(response_json(listed)))
+
+                created = asyncio.run(self._route("/freefall/runs", "POST")(request=FakeRequest(state=verified_state(), body={"goal": "Do it"})))
+                self.assertEqual(created.status_code, 201)
+                self.assertEqual(transport.calls[-1]["method"], "POST")
+                self.assertEqual(json.loads(transport.calls[-1]["body"]), {"goal": "Do it"})
+                self.assertTrue(transport.calls[-1]["headers"].get("authorization", "").startswith("Bearer "))
+                responses_seen.append(json.dumps(response_json(created)))
+
+                run_get = asyncio.run(self._route("/freefall/runs/{run_id}", "GET")(run_id="ffr_1", request=FakeRequest(state=verified_state())))
+                self.assertEqual(run_get.status_code, 200)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/v1/freefall/runs/ffr_1")
+
+                for action in ("pause", "resume", "steer", "ripcord"):
+                    resp = asyncio.run(self._route(f"/freefall/runs/{{run_id}}/{action}", "POST")(run_id="ffr_1", request=FakeRequest(state=verified_state(), body={"instruction": "tighten"})))
+                    self.assertEqual(resp.status_code, 200, action)
+                    self.assertEqual(transport.calls[-1]["method"], "POST")
+                    self.assertEqual(transport.calls[-1]["url"], f"http://127.0.0.1:9130/v1/freefall/runs/ffr_1/{action}")
+                    self.assertEqual(json.loads(transport.calls[-1]["body"]), {"instruction": "tighten"})
+                    responses_seen.append(json.dumps(response_json(resp)))
+
+                issued = asyncio.run(self._route("/freefall/tickets/issue", "POST")(request=FakeRequest(state=verified_state(), body={"runId": "ffr_1"})))
+                self.assertEqual(issued.status_code, 201)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/v1/freefall/tickets/issue")
+                responses_seen.append(json.dumps(response_json(issued)))
+
+                consumed = asyncio.run(self._route("/freefall/tickets/consume", "POST")(request=FakeRequest(state=verified_state(), body={"ticket": {"id": "tkt_1"}})))
+                self.assertEqual(consumed.status_code, 409)
+                self.assertEqual(response_json(consumed)["error"]["code"], "TICKET_REPLAYED")
+                responses_seen.append(json.dumps(response_json(consumed)))
+
+                blackbox = asyncio.run(self._route("/freefall/runs/{run_id}/blackbox", "GET")(run_id="ffr_1", request=FakeRequest(state=verified_state())))
+                self.assertEqual(blackbox.status_code, 200)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/v1/freefall/runs/ffr_1/blackbox")
+                responses_seen.append(json.dumps(response_json(blackbox)))
+
+                health = asyncio.run(self._route("/freefall/health", "GET")(request=FakeRequest(state=verified_state())))
+                self.assertEqual(health.status_code, 200)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/health")
+                self.assertEqual(response_json(health)["status"], "ok")
+
+                council = asyncio.run(self._route("/council/deliberate", "POST")(request=FakeRequest(state=verified_state(), body={"question": "Ship?", "budgetUsd": 1})))
+                self.assertEqual(council.status_code, 200)
+                self.assertEqual(transport.calls[-1]["url"], "http://127.0.0.1:9130/v1/council/deliberate")
+                self.assertEqual(response_json(council)["verdict"], "ship")
+                responses_seen.append(json.dumps(response_json(council)))
+
+                token = [c["headers"]["authorization"].split(" ", 1)[1] for c in transport.calls if c["headers"].get("authorization")][0]
+                verify_engine_token(self, token)
+                for body_text in responses_seen:
+                    self.assertNotIn(token, body_text)
+
+            failing = FakeTransport(lambda call, timeout: urllib.error.URLError(f"boom Bearer {token}"))
+            with mock.patch.object(core, "_transport", failing), mock.patch.object(self.api_core, "_transport", failing):
+                down = asyncio.run(self._route("/freefall/runs", "GET")(request=FakeRequest(state=verified_state())))
+                self.assertEqual(down.status_code, 502)
+                self.assertEqual(response_json(down)["error"], "engine_unavailable")
+                self.assertNotIn(token, json.dumps(response_json(down)))
+
+    def test_freefall_events_sse_passthrough_and_token_query(self):
+        class FakeStream:
+            def __init__(self, chunks):
+                self.chunks = list(chunks)
+                self.closed = False
+                self.headers = {}
+                self.status = 200
+
+            def read(self, size=-1):
+                return self.chunks.pop(0) if self.chunks else b""
+
+            def close(self):
+                self.closed = True
+
+        with Sandbox():
+            os.environ["QUANT_MUSE_SESSION_SECRET"] = TEST_ENGINE_SECRET
+            os.environ["QUANT_AI_ENGINE_URL"] = "http://127.0.0.1:9130"
+            capture = {}
+
+            def fake_open_stream(path, token, *, query_pairs=None, timeout=300.0):
+                stream = FakeStream([b"event: run.started\ndata: {}\n\n", b"event: run.completed\ndata: {}\n\n"])
+                capture.update({"path": path, "token": token, "query_pairs": list(query_pairs or []), "timeout": timeout, "stream": stream})
+                return {"status": 200, "headers": {"Content-Type": "text/event-stream"}, "response": stream, "raw": b"", "error": None}
+
+            with mock.patch.object(self.api_core, "engine_open_stream", side_effect=fake_open_stream):
+                async def collect():
+                    response = await self._route("/freefall/runs/{run_id}/events", "GET")(
+                        run_id="ffr_1",
+                        request=FakeRequest(state=verified_state(), query={"since": "5", "token": "client-token"}),
+                    )
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.media_type, "text/event-stream")
+                    self.assertTrue(response.headers.get("content-type", "").startswith("text/event-stream"))
+                    chunks = []
+                    if hasattr(response, "body_iterator"):
+                        async for chunk in response.body_iterator:
+                            chunks.append(chunk)
+                    else:
+                        for chunk in response.content:
+                            chunks.append(chunk)
+                    return response, b"".join(chunks)
+
+                response, body = asyncio.run(collect())
+            self.assertEqual(body, b"event: run.started\ndata: {}\n\nevent: run.completed\ndata: {}\n\n")
+            self.assertTrue(capture["stream"].closed)
+            self.assertEqual(capture["path"], "/v1/freefall/runs/ffr_1/events")
+            self.assertEqual(capture["query_pairs"], [("since", "5")])
+            verify_engine_token(self, capture["token"])
+            self.assertNotIn(capture["token"], body.decode("utf-8"))
+            self.capture_token = capture["token"]
+
+            rejected = {"status": 403, "headers": {}, "response": None, "raw": json.dumps({"error": {"code": "FORBIDDEN", "message": "nope"}}).encode(), "error": None}
+            with mock.patch.object(self.api_core, "engine_open_stream", return_value=rejected):
+                denied = asyncio.run(self._route("/freefall/runs/{run_id}/events", "GET")(run_id="ffr_1", request=FakeRequest(state=verified_state())))
+            self.assertEqual(denied.status_code, 403)
+            self.assertEqual(response_json(denied)["error"]["code"], "FORBIDDEN")
+            self.assertNotIn(capture["token"], json.dumps(response_json(denied)))
+
+            # Direct core test: upstream URL carries ?token= (EventSource) and errors never leak it.
+            token = "payloadb64.signaturevalue1234567890"
+            recorded = []
+
+            class FakeOpener:
+                def __init__(self, fail=False):
+                    self.fail = fail
+
+                def open(self, request, timeout=None):
+                    recorded.append((request.get_method(), request.full_url, request.get_header("Authorization"), timeout))
+                    if self.fail:
+                        raise urllib.error.URLError(f"boom Bearer {token}")
+                    return FakeStream([b"data: ok\n\n"])
+
+            with mock.patch.object(core.urllib.request, "build_opener", return_value=FakeOpener()):
+                opened = core.engine_open_stream(
+                    "/v1/freefall/runs/ffr_1/events",
+                    token,
+                    query_pairs=[("since", "5"), ("token", "evil")],
+                )
+            self.assertEqual(opened["status"], 200)
+            method, url, auth, timeout = recorded[0]
+            self.assertEqual(method, "GET")
+            self.assertEqual(url, f"http://127.0.0.1:9130/v1/freefall/runs/ffr_1/events?since=5&token={token}")
+            self.assertEqual(auth, f"Bearer {token}")
+            self.assertEqual(timeout, core.ENGINE_SSE_TIMEOUT)
+
+            with mock.patch.object(core.urllib.request, "build_opener", return_value=FakeOpener(fail=True)):
+                failed = core.engine_open_stream("/v1/freefall/runs/ffr_1/events", token)
+            self.assertIsNone(failed["status"])
+            self.assertNotIn(token, json.dumps(failed, default=str))
+            self.assertIn("[REDACTED]", failed["error"])
 
 
 if __name__ == "__main__":

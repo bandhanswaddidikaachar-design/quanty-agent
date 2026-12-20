@@ -651,10 +651,21 @@ class BridgeStore:
                     decided_by TEXT,
                     result TEXT,
                     run_id TEXT,
-                    pr_url TEXT
+                    pr_url TEXT,
+                    steer_instruction TEXT,
+                    steered_at TEXT,
+                    steered_by TEXT
                 )
                 """
             )
+            existing_columns = {str(info[1]) for info in conn.execute("PRAGMA table_info(approvals)").fetchall()}
+            for column, ddl in (
+                ("steer_instruction", "TEXT"),
+                ("steered_at", "TEXT"),
+                ("steered_by", "TEXT"),
+            ):
+                if column not in existing_columns:
+                    conn.execute(f"ALTER TABLE approvals ADD COLUMN {column} {ddl}")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS runs (
@@ -731,6 +742,7 @@ class BridgeStore:
             result = json.loads(row["result"]) if row["result"] else None
         except ValueError:
             result = None
+        keys = set(row.keys())
         return {
             "id": f"{row['id']}.{row['signature']}",
             "kind": row["kind"],
@@ -747,6 +759,9 @@ class BridgeStore:
             "decided_at": row["decided_at"],
             "decided_by": row["decided_by"],
             "result": result,
+            "instruction": row["steer_instruction"] if "steer_instruction" in keys else None,
+            "steered_at": row["steered_at"] if "steered_at" in keys else None,
+            "steered_by": row["steered_by"] if "steered_by" in keys else None,
             "auto_merge": False,
         }
 
@@ -876,6 +891,82 @@ class BridgeStore:
             conn.close()
         row_out = self.get_approval(public_id) or {}
         return {"ok": True, "status": "rejected", "approval": row_out}
+
+    def steer_approval(self, public_id: str, instruction: Any = "", actor: str = "") -> Dict[str, Any]:
+        text = instruction.strip() if isinstance(instruction, str) else ""
+        if not text:
+            return {"ok": False, "status": "invalid", "http_status": 400, "error": "instruction is required"}
+        if len(text) > 4000:
+            return {"ok": False, "status": "invalid", "http_status": 400, "error": "instruction must be 4000 characters or fewer"}
+        rid, sig = self._parse_public_id(public_id)
+        if not rid:
+            return {"ok": False, "status": "not_found", "http_status": 404, "error": "approval not found"}
+        now = time.time()
+        now_text = now_iso()
+        safe_actor = redact_text(actor)[:200]
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM approvals WHERE id = ?", (rid,)).fetchone()
+            if row is None or not hmac.compare_digest(str(row["signature"]), sig):
+                conn.execute("ROLLBACK")
+                return {"ok": False, "status": "not_found", "http_status": 404, "error": "approval not found"}
+            if row["status"] != "pending":
+                conn.execute("ROLLBACK")
+                return {"ok": False, "status": "conflict", "http_status": 409, "error": f"approval already {row['status']}"}
+            if row["expires_ts"] <= now:
+                conn.execute(
+                    "UPDATE approvals SET status = 'expired', decided_at = ?, decided_by = ? WHERE id = ?",
+                    (now_text, actor, rid),
+                )
+                self._audit(conn, "approval_expired", public_id, actor, {"kind": row["kind"]}, row["run_id"])
+                conn.execute("COMMIT")
+                return {"ok": False, "status": "expired", "http_status": 410, "error": "approval expired"}
+            safe_instruction = redact_text(text)[:4000]
+            steer_record = {
+                "steered": True,
+                "instruction": safe_instruction,
+                "steered_at": now_text,
+                "steered_by": safe_actor,
+            }
+            conn.execute(
+                """
+                UPDATE approvals
+                SET status = 'steered', decided_at = ?, decided_by = ?, result = ?,
+                    steer_instruction = ?, steered_at = ?, steered_by = ?
+                WHERE id = ? AND status = 'pending'
+                """,
+                (now_text, actor, json.dumps(steer_record, ensure_ascii=False), safe_instruction, now_text, actor, rid),
+            )
+            self._audit(
+                conn,
+                "approval_steered",
+                public_id,
+                actor,
+                {"kind": row["kind"], "action": row["action"], "instruction": safe_instruction, "steered_at": now_text},
+                row["run_id"],
+            )
+            conn.execute("COMMIT")
+        except Exception:
+            try:
+                conn.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
+        row_out = self.get_approval(public_id) or {}
+        return {
+            "ok": True,
+            "status": "steered",
+            "http_status": 200,
+            "approval_id": public_id,
+            "approval": row_out,
+            "instruction": row_out.get("instruction") or safe_instruction,
+            "run_id": row_out.get("run_id"),
+            "steered_at": now_text,
+            "steered_by": safe_actor,
+        }
 
     def approve_and_execute(
         self,
@@ -1662,6 +1753,59 @@ def op_approve(
 def op_reject(approval_id: str, actor: str, store: Optional[BridgeStore] = None) -> Dict[str, Any]:
     target_store = store or get_store()
     return target_store.reject_approval(approval_id, actor=actor)
+
+
+def _forward_run_steer(run_id: str, instruction: str, credential: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if not run_id or not credential:
+        return {"attempted": False}
+    url = f"{base_url()}/v1/quantcode/runs/{urllib.parse.quote(str(run_id), safe='')}/steer"
+    res = http_json(
+        "POST",
+        url,
+        headers=_credential_headers(credential),
+        json_body={"instruction": instruction},
+        timeout=8.0,
+    )
+    if res.get("status") is None:
+        return {
+            "attempted": True,
+            "ok": False,
+            "status": None,
+            "error": redact_text(res.get("error") or "upstream unavailable"),
+        }
+    if res["status"] in (200, 201, 202):
+        return {"attempted": True, "ok": True, "status": res["status"]}
+    return {
+        "attempted": True,
+        "ok": False,
+        "status": res["status"],
+        "error": api_message(res),
+    }
+
+
+def op_steer(
+    approval_id: str,
+    instruction: Any,
+    actor: str,
+    credential: Optional[Dict[str, Any]] = None,
+    store: Optional[BridgeStore] = None,
+) -> Dict[str, Any]:
+    target_store = store or get_store()
+    result = target_store.steer_approval(approval_id, instruction, actor=actor)
+    if not result.get("ok"):
+        return result
+    approval = dict(result.get("approval") or {})
+    run_id = str(approval.get("run_id") or "")
+    upstream = _forward_run_steer(run_id, str(result.get("instruction") or ""), credential)
+    result["upstream"] = upstream
+    approval["steer"] = {
+        "instruction": result.get("instruction"),
+        "steered_at": result.get("steered_at"),
+        "steered_by": result.get("steered_by"),
+        "upstream": upstream,
+    }
+    result["approval"] = approval
+    return result
 
 
 def op_create_approval(

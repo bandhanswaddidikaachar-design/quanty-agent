@@ -75,7 +75,6 @@ import { agentKey, agentOwner, sessionAgentLabeler } from '../use-simplified-age
 import { AGENT_CHAT_CAP, AGENT_CHAT_STEP, computeAgentChatLimits, computeShowMoreStep } from './agent-chat-cap'
 import { arrangeAgentChats, orderProjectPage } from './agent-chat-order'
 import { bucketAgentSessions } from './agent-session-buckets'
-import { CreateAccountCard } from './create-account-card'
 import { PortalAgentProjects } from './portal-agent-projects'
 import { PortalBotAgentDialogs } from './portal-bot-agent-items'
 import { countPortalTopLevelClusters } from './portal-branch-groups'
@@ -93,7 +92,6 @@ import { filterPortalSessions, sortPortalSessions } from './portal-session-filte
 import { PortalSidebarHead, PortalSidebarSearchField, usePortalSidebarSearch } from './portal-sidebar-head'
 import { PortalSidebarLiveRegion } from './portal-sidebar-live-region'
 import { PortalSubagentPopoverHost } from './portal-subagent-popover'
-import { UsageStatsCard } from './usage-stats-card'
 import { useSyncPortalBackendProjects } from './use-sync-portal-backend-projects'
 
 /** The owner pair an agent card filters its machine's sessions by: connection and served profile. */
@@ -984,8 +982,6 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
       {botModeLoaded && <PortalBotAgentDialogs />}
       {/* One mount for the whole app. The header of WorktreeDialog tells why. */}
       <WorktreeDialog />
-      <CreateAccountCard />
-      <UsageStatsCard />
       <PortalSidebarLiveRegion sessions={all} />
       <PortalSubagentPopoverHost />
     </Sidebar>

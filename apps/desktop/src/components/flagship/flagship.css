@@ -43,6 +43,13 @@
 :root.light .qfl-mobile,
 :root.light .qfl-drawer,
 :root.light .qfl-quick-chips,
+:root[data-hermes-mode='light'] .qfl-scope,
+:root[data-hermes-mode='light'] .qfl-rail,
+:root[data-hermes-mode='light'] .qfl-mobile,
+:root[data-hermes-mode='light'] .qfl-drawer,
+:root[data-hermes-mode='light'] .qfl-quick-chips,
+:root:not(.dark) .qfl-scope,
+:root:not(.dark) .qfl-rail,
 [data-theme='light'] .qfl-scope,
 [data-theme='light'] .qfl-rail {
   --qfl-border: var(--ui-stroke-secondary, rgba(20, 30, 70, 0.14));
@@ -1825,8 +1832,8 @@
     overflow-x: hidden;
   }
 
-  /* Desktop rail is replaced by the mobile top bar + drawer */
-  .qfl-rail {
+  /* Desktop rail is replaced by the mobile top bar + drawer (keep variant="drawer" visible inside drawer!) */
+  .qfl-rail[data-qfl-rail='rail'] {
     display: none !important;
   }
 

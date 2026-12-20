@@ -293,7 +293,6 @@ function BrainEditor({ activeFile }: { activeFile: BrainFileDef }) {
 
 function NotebooksPanel() {
   const [notebooks, setNotebooks] = useState<KnowledgeNotebook[]>([])
-  const [base, setBase] = useState<'ai' | 'same-origin'>('same-origin')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [title, setTitle] = useState('')
@@ -307,7 +306,6 @@ function NotebooksPanel() {
     try {
       const result = await listKnowledgeNotebooks()
       setNotebooks(result.notebooks)
-      setBase(result.base)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -328,7 +326,7 @@ function NotebooksPanel() {
     setCreateError(null)
 
     try {
-      const created = await createKnowledgeNotebook(base, trimmed)
+      const created = await createKnowledgeNotebook(trimmed)
 
       if (created) {
         setNotebooks(current => [created, ...current])
@@ -342,7 +340,7 @@ function NotebooksPanel() {
     } finally {
       setCreating(false)
     }
-  }, [base, load, title])
+  }, [load, title])
 
   const connectionRequired = error && /401|403|sign in|unauthor|not found|unavailable|network/i.test(error)
 
@@ -352,9 +350,7 @@ function NotebooksPanel() {
         <div className="qfl-row" style={{ justifyContent: 'space-between' }}>
           <div>
             <h2 className="qfl-card-title">Knowledge notebooks</h2>
-            <p className="qfl-card-sub">
-              {base === 'ai' ? 'Connected to ai.quantrinity.in/v1/knowledge' : 'Connected to the Quantrinity ecosystem plugin'}
-            </p>
+            <p className="qfl-card-sub">Connected to the Quantrinity ecosystem plugin</p>
           </div>
           <button className="qfl-btn" data-variant="ghost" disabled={loading} onClick={() => void load()} type="button">
             {loading ? <span className="qfl-spinner" /> : <RefreshCw size={14} />}

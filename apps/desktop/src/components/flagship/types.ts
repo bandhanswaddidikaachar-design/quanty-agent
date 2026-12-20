@@ -143,7 +143,7 @@ export interface KnowledgeNotebook {
 
 export interface KnowledgeNotebooksResult {
   notebooks: KnowledgeNotebook[]
-  base: 'ai' | 'same-origin'
+  base: 'same-origin'
 }
 
 export type FreefallMode = 'background' | 'drive' | 'dry_run' | 'guide'

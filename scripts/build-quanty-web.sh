@@ -80,8 +80,8 @@ else
   exit 1
 fi
 
-# Wave 43A/48: no pre-rebrand visible phrases may remain in any emitted asset (assets + playbooks).
-for phrase in "Hermes Market" "Hermes Agent" "Hermes agent" "Welcome to Hermes" "Talk to Hermes" "Message Hermes" "Nous account" "Nous Research"; do
+# Wave 43A/48/51: no pre-rebrand visible phrases may remain in any emitted asset (assets + playbooks).
+for phrase in "Hermes Market" "Hermes Agent" "Hermes agent" "Welcome to Hermes" "Talk to Hermes" "Message Hermes" "Hermes Portal" "Hermes Bench" "Share with Nous" "Your Nous plan" "What should Hermes look at?" "hey hermes" "Nous account" "Nous Research"; do
   if grep -rqF "$phrase" "$OUT/assets"; then
     echo "REBRAND_RESIDUE=missing phrase=$phrase" >&2
     exit 1

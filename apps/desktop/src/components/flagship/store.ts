@@ -328,7 +328,7 @@ export const $playbooksError = atom<string | null>(null)
 let playbooksLoaded = false
 
 export async function loadPlaybooks(force = false): Promise<void> {
-  if (playbooksLoading.get() || (playbooksLoaded && !force)) {
+  if ($playbooksLoading.get() || (playbooksLoaded && !force)) {
     return
   }
 

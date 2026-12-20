@@ -93,8 +93,8 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
       addServer: 'Add MCP server'
     },
     plugins: {
-      bannerTitle: 'Extend Hermes with plugins',
-      bannerBody: count => `${count} plugins from Nous and the community.`,
+      bannerTitle: 'Extend Quanty with plugins',
+      bannerBody: count => `${count} plugins from Quantrinity and the community.`,
       browse: 'Browse the plugin catalog',
       onAgent: 'On this agent',
       onAgentDesc: 'This agent’s copy of each plugin. Removing one here doesn’t affect other agents.',

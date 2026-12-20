@@ -6,6 +6,7 @@ live connection probing. Standard library only; never logs or returns secret val
 
 from __future__ import annotations
 
+import base64
 import concurrent.futures
 import hashlib
 import hmac
@@ -35,6 +36,11 @@ DEFAULT_QUANTMAIL_API = "https://api.quantmail.in"
 DEFAULT_QUANTMAIL_WEB = "https://quantmail.in"
 DEFAULT_QUANTCOOKS_URL = "https://cooks.quantrinity.in"
 DEFAULT_QUANTY_URL = "https://quanty.quantrinity.in"
+DEFAULT_AI_ENGINE_URL = "http://127.0.0.1:9130"
+ENGINE_TENANT_ID = "quanty"
+ENGINE_SESSION_TTL_SECONDS = 12 * 60 * 60
+ENGINE_TIMEOUT = 30.0
+ENGINE_SSE_TIMEOUT = 300.0
 QUANTID_ISSUER = "https://id.quantmail.in/oidc"
 
 _SECRET_ENV_MARKERS = ("TOKEN", "SECRET", "PASSWORD", "API_KEY", "APIKEY", "SIGNING_KEY")
@@ -45,7 +51,7 @@ def now_iso() -> str:
 
 
 def _env_files() -> List[Path]:
-    files = [Path("/etc/quanty/quantos-ecosystem.env")]
+    files = [Path("/etc/quanty/quantos-ecosystem.env"), Path("/etc/quanty/quant-ai-engine.env")]
     hermes_home = os.environ.get("HERMES_HOME") or str(Path.home() / ".hermes")
     files.append(Path(hermes_home) / "secrets" / "quantos-ecosystem.env")
     return files
@@ -360,10 +366,21 @@ class ApprovalStore:
                     decided_by TEXT,
                     result TEXT,
                     run_id TEXT,
-                    pr_url TEXT
+                    pr_url TEXT,
+                    steer_instruction TEXT,
+                    steered_at TEXT,
+                    steered_by TEXT
                 )
                 """
             )
+            existing_columns = {str(info[1]) for info in conn.execute("PRAGMA table_info(approvals)").fetchall()}
+            for column, ddl in (
+                ("steer_instruction", "TEXT"),
+                ("steered_at", "TEXT"),
+                ("steered_by", "TEXT"),
+            ):
+                if column not in existing_columns:
+                    conn.execute(f"ALTER TABLE approvals ADD COLUMN {column} {ddl}")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS audit (
@@ -426,6 +443,7 @@ class ApprovalStore:
             result = json.loads(row["result"]) if row["result"] else None
         except ValueError:
             result = None
+        keys = set(row.keys())
         return {
             "id": f"{row['id']}.{row['signature']}",
             "kind": row["kind"],
@@ -442,6 +460,9 @@ class ApprovalStore:
             "decided_at": row["decided_at"],
             "decided_by": row["decided_by"],
             "result": result,
+            "instruction": row["steer_instruction"] if "steer_instruction" in keys else None,
+            "steered_at": row["steered_at"] if "steered_at" in keys else None,
+            "steered_by": row["steered_by"] if "steered_by" in keys else None,
         }
 
     def create(
@@ -583,6 +604,81 @@ class ApprovalStore:
             conn.close()
         row_out = self.get(public_id) or {}
         return {"ok": True, "status": "rejected", "approval": row_out}
+
+    def steer(self, public_id: str, instruction: Any = "", actor: str = "") -> Dict[str, Any]:
+        text = instruction.strip() if isinstance(instruction, str) else ""
+        if not text:
+            return {"ok": False, "status": "invalid", "http_status": 400, "error": "instruction is required"}
+        if len(text) > 4000:
+            return {"ok": False, "status": "invalid", "http_status": 400, "error": "instruction must be 4000 characters or fewer"}
+        rid, sig = self._parse_public_id(public_id)
+        if not rid:
+            return {"ok": False, "status": "not_found", "http_status": 404, "error": "approval not found"}
+        now = time.time()
+        now_text = now_iso()
+        safe_actor = redact_text(actor)[:200]
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM approvals WHERE id = ?", (rid,)).fetchone()
+            if row is None or not hmac.compare_digest(str(row["signature"]), sig):
+                conn.execute("ROLLBACK")
+                return {"ok": False, "status": "not_found", "http_status": 404, "error": "approval not found"}
+            if row["status"] != "pending":
+                conn.execute("ROLLBACK")
+                return {"ok": False, "status": "conflict", "http_status": 409, "error": f"approval already {row['status']}"}
+            if row["expires_ts"] <= now:
+                conn.execute(
+                    "UPDATE approvals SET status = 'expired', decided_at = ?, decided_by = ? WHERE id = ?",
+                    (now_text, actor, rid),
+                )
+                self._audit(conn, "approval_expired", public_id, actor, {"kind": row["kind"]})
+                conn.execute("COMMIT")
+                return {"ok": False, "status": "expired", "http_status": 410, "error": "approval expired"}
+            safe_instruction = redact_text(text)[:4000]
+            steer_record = {
+                "steered": True,
+                "instruction": safe_instruction,
+                "steered_at": now_text,
+                "steered_by": safe_actor,
+            }
+            conn.execute(
+                """
+                UPDATE approvals
+                SET status = 'steered', decided_at = ?, decided_by = ?, result = ?,
+                    steer_instruction = ?, steered_at = ?, steered_by = ?
+                WHERE id = ? AND status = 'pending'
+                """,
+                (now_text, actor, json.dumps(steer_record, ensure_ascii=False), safe_instruction, now_text, actor, rid),
+            )
+            self._audit(
+                conn,
+                "approval_steered",
+                public_id,
+                actor,
+                {"kind": row["kind"], "action": row["action"], "instruction": safe_instruction, "steered_at": now_text},
+            )
+            conn.execute("COMMIT")
+        except Exception:
+            try:
+                conn.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
+        row_out = self.get(public_id) or {}
+        return {
+            "ok": True,
+            "status": "steered",
+            "http_status": 200,
+            "approval_id": public_id,
+            "approval": row_out,
+            "instruction": row_out.get("instruction") or safe_instruction,
+            "run_id": row_out.get("run_id"),
+            "steered_at": now_text,
+            "steered_by": safe_actor,
+        }
 
     def approve_and_execute(
         self,
@@ -1074,3 +1170,168 @@ def probe_connections(caller: Optional[Dict[str, Any]] = None) -> Dict[str, Any]
         "apps": apps,
         "connections": {item["id"]: item for item in apps},
     }
+
+
+# ---------------------------------------------------------------------------
+# quant-ai engine (127.0.0.1:9130) session-token minting + proxy transport
+# ---------------------------------------------------------------------------
+
+def ai_engine_base() -> str:
+    raw = (get_config("QUANT_AI_ENGINE_URL") or DEFAULT_AI_ENGINE_URL).strip().rstrip("/")
+    if not re.match(r"^https?://[^\s/]+", raw, re.I):
+        return DEFAULT_AI_ENGINE_URL
+    return raw
+
+
+def engine_session_secret() -> str:
+    """Lazily read the shared HMAC session secret (env or /etc/quanty/quant-ai-engine.env)."""
+    return (get_config("QUANT_MUSE_SESSION_SECRET", "") or "").strip()
+
+
+def caller_owner(caller: Optional[Dict[str, Any]]) -> str:
+    """Server-side ownerId derived only from the verified dashboard caller."""
+    if not isinstance(caller, dict) or not caller.get("verified"):
+        return ""
+    email = str(caller.get("email") or "").strip()
+    if email:
+        return email[:200]
+    return str(caller.get("user_id") or "").strip()[:200]
+
+
+def _b64url_nopad(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+
+def mint_engine_token(
+    owner_id: str,
+    tenant_id: str = ENGINE_TENANT_ID,
+    ttl_seconds: int = ENGINE_SESSION_TTL_SECONDS,
+    now: Optional[float] = None,
+    secret: Optional[str] = None,
+) -> Optional[str]:
+    """Mint base64url(JSON claims) + '.' + base64url(HMAC-SHA256(secret, payloadB64)).
+
+    Matches quant-ai's mintMuseSessionToken: 12h TTL, unpadded base64url, HS256.
+    Returns None when no secret is configured (caller must fail closed 503).
+    """
+    owner = str(owner_id or "").strip()
+    tenant = str(tenant_id or "").strip() or ENGINE_TENANT_ID
+    if not owner:
+        return None
+    key = secret if isinstance(secret, str) and secret.strip() else engine_session_secret()
+    key = key.strip()
+    if not key:
+        return None
+    current = time.time() if now is None else float(now)
+    iat = int(current)
+    exp = iat + int(ttl_seconds)
+    payload = {"tenantId": tenant, "ownerId": owner, "iat": iat, "exp": exp}
+    payload_b64 = _b64url_nopad(json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    signature = _b64url_nopad(hmac.new(key.encode("utf-8"), payload_b64.encode("utf-8"), hashlib.sha256).digest())
+    return f"{payload_b64}.{signature}"
+
+
+def engine_forward(
+    method: str,
+    path: str,
+    token: str,
+    *,
+    query: str = "",
+    body: Any = None,
+    timeout: float = ENGINE_TIMEOUT,
+    accept: str = "application/json",
+) -> Dict[str, Any]:
+    """Forward one JSON request to the loopback quant-ai engine. Never logs/returns the token."""
+    base = ai_engine_base()
+    url = f"{base}{path}"
+    if query:
+        url = f"{url}?{query}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": USER_AGENT,
+        "Accept": accept,
+    }
+    data: Optional[bytes] = None
+    if body is not None:
+        if isinstance(body, (bytes, bytearray)):
+            data = bytes(body)
+        else:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        if data:
+            headers["Content-Type"] = "application/json"
+        else:
+            data = None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method.upper())
+    started = time.monotonic()
+    extra = [token] if token else None
+    try:
+        status, response_headers, raw = _transport(req, timeout)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        reason = getattr(exc, "reason", exc)
+        return {
+            "status": None,
+            "headers": {},
+            "raw": b"",
+            "latency_ms": round((time.monotonic() - started) * 1000),
+            "error": redact_text(f"{type(exc).__name__}: {reason}", extra_secrets=extra),
+        }
+    return {
+        "status": status,
+        "headers": response_headers,
+        "raw": raw,
+        "latency_ms": round((time.monotonic() - started) * 1000),
+        "error": None,
+    }
+
+
+def engine_open_stream(
+    path: str,
+    token: str,
+    *,
+    query_pairs: Optional[List[Tuple[str, str]]] = None,
+    timeout: float = ENGINE_SSE_TIMEOUT,
+) -> Dict[str, Any]:
+    """Open an SSE stream to quant-ai. The token is passed upstream as ?token= (EventSource)."""
+    base = ai_engine_base()
+    pairs = [(str(k), str(v)) for k, v in (query_pairs or []) if str(k).lower() != "token"]
+    pairs.append(("token", token))
+    url = f"{base}{path}?{urllib.parse.urlencode(pairs)}"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": USER_AGENT,
+        "Accept": "text/event-stream",
+        "Cache-Control": "no-cache",
+    }
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    opener = urllib.request.build_opener(_NoRedirect())
+    extra = [token] if token else None
+    try:
+        response = opener.open(req, timeout=timeout)
+        response_headers = {str(k): str(v) for k, v in response.headers.items()}
+        return {
+            "status": int(getattr(response, "status", 200)),
+            "headers": response_headers,
+            "response": response,
+            "raw": b"",
+            "error": None,
+        }
+    except urllib.error.HTTPError as exc:
+        try:
+            raw = exc.read(65536)
+        except Exception:
+            raw = b""
+        response_headers = {str(k): str(v) for k, v in exc.headers.items()} if exc.headers else {}
+        try:
+            exc.close()
+        except Exception:
+            pass
+        return {"status": int(exc.code), "headers": response_headers, "response": None, "raw": raw, "error": None}
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        reason = getattr(exc, "reason", exc)
+        return {
+            "status": None,
+            "headers": {},
+            "response": None,
+            "raw": b"",
+            "error": redact_text(f"{type(exc).__name__}: {reason}", extra_secrets=extra),
+        }

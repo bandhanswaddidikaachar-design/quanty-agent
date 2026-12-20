@@ -71,13 +71,48 @@ def _expand_hermes_home(path: str) -> Path:
 
 
 def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
-    """The platform default that *environ* names, with the literal data-directory suffix."""
+    """The platform default that *environ* names, with the literal data-directory suffix.
+
+    A pre-existing ``~/.quanty`` directory or symlink wins over the legacy
+    ``~/.hermes`` default; ``QUANTY_HOME`` is handled by the callers as the
+    highest-precedence override.
+    """
     suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else user_home() / "AppData" / "Local"
-        return base / ("hermes" + suffix)
-    return user_home() / (".hermes" + suffix)
+        legacy = base / ("hermes" + suffix)
+    else:
+        legacy = user_home() / (".hermes" + suffix)
+    if not suffix:
+        try:
+            quanty_home = user_home() / ".quanty"
+            if os.path.isdir(quanty_home) or os.path.islink(quanty_home):
+                return quanty_home
+        except OSError:
+            pass
+    return legacy
+
+
+def ensure_quanty_home_alias() -> Path | None:
+    """Best-effort create ``~/.quanty -> ~/.hermes`` only when the alias is absent
+    and the legacy home exists. Never replaces an existing path; skips on Windows
+    and swallows filesystem errors. Returns the alias path when present."""
+    if sys.platform == "win32":
+        return None
+    try:
+        home = Path.home()
+        alias = home / ".quanty"
+        if os.path.lexists(alias):
+            return alias if (os.path.isdir(alias) or os.path.islink(alias)) else None
+        suffix = os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
+        target = home / (".hermes" + suffix)
+        if not target.exists():
+            return None
+        os.symlink(str(target), str(alias), target_is_directory=True)
+        return alias
+    except (OSError, RuntimeError, ValueError):
+        return None
 
 
 def _get_platform_default_hermes_home() -> Path:
@@ -182,7 +217,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
             raise LookupError("no user profile folder")
         return Path(profile)
 
-    raw = names.get("HERMES_HOME", "").strip()
+    raw = names.get("QUANTY_HOME", "").strip() or names.get("HERMES_HOME", "").strip()
     try:
         native_home = _platform_default_hermes_home(names, user_home)
         if not raw:
@@ -247,11 +282,11 @@ def _warn_profile_fallback_once() -> None:
 
 
 def get_hermes_home() -> Path:
-    """Hermes home: context-local override → ``HERMES_HOME`` env var → platform default."""
+    """Hermes home: context-local override → ``QUANTY_HOME``/``HERMES_HOME`` env var → platform default."""
     override = get_hermes_home_override()
     if override:
         return Path(override)  # Bound profile directories are literal; expand at the input boundary.
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not (os.environ.get("QUANTY_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()):
         _warn_profile_fallback_once()
     return get_process_hermes_home()
 
@@ -303,6 +338,9 @@ def get_process_hermes_home() -> Path:
     ``HERMES_HOME`` live on purpose: routed-profile DECISIONS compare against
     :func:`get_routing_process_hermes_home` instead (#119242).
     """
+    quanty_val = os.environ.get("QUANTY_HOME", "").strip()
+    if quanty_val:
+        return _expand_hermes_home(quanty_val)
     val = os.environ.get("HERMES_HOME", "").strip()
     return _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
 
@@ -361,7 +399,11 @@ def get_default_hermes_root(*, home: str | Path | None = None) -> Path:
     """Root of an explicit home, or the process home when none is supplied."""
     global _default_hermes_root_memo
     native_home = _get_platform_default_hermes_home()
-    env_home = str(home).strip() if home is not None else os.environ.get("HERMES_HOME", "").strip()
+    if home is not None:
+        env_home = str(home).strip()
+    else:
+        env_home = (os.environ.get("QUANTY_HOME", "").strip()
+                    or os.environ.get("HERMES_HOME", "").strip())
     env_path = _expand_hermes_home(env_home) if env_home else None
     memo_key = (str(native_home), str(env_path) if env_path is not None else "")
     memo = _default_hermes_root_memo
@@ -928,7 +970,9 @@ def _norm_home_path(path: str | None) -> str:
 
 def _profile_home_path(env: dict[str, str] | None = None) -> str | None:
     """Return ``{HERMES_HOME}/home`` when the profile-home directory exists."""
-    hermes_home = get_hermes_home_override() or (env or {}).get("HERMES_HOME") or os.getenv("HERMES_HOME")
+    hermes_home = (get_hermes_home_override()
+                   or (env or {}).get("QUANTY_HOME") or (env or {}).get("HERMES_HOME")
+                   or os.getenv("QUANTY_HOME") or os.getenv("HERMES_HOME"))
     if not hermes_home:
         return None
     profile_home = str(_expand_hermes_home(hermes_home) / "home")

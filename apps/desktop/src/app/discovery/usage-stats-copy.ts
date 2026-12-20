@@ -37,14 +37,14 @@ export interface UsageStatsCopy {
 const en: UsageStatsCopy = {
   card: {
     title: 'Share usage stats?',
-    body: 'Help improve your experience by sharing Hermes usage.',
+    body: 'Help improve your experience by sharing Quanty usage.',
     details: 'Details',
-    share: 'Share with Nous',
+    share: 'Share with Quantrinity',
     decline: 'No thanks',
     later: 'Move to notifications'
   },
   dialog: {
-    title: 'Help improve Hermes',
+    title: 'Help improve Quanty',
     intro: 'Share usage stats so we can find bugs and see what works. Your chats and files are never shared.',
     sending: 'Sent once a day with a random ID. Turn it off anytime in Settings.',
     seeShared: 'See what’s shared',
@@ -53,7 +53,7 @@ const en: UsageStatsCopy = {
   },
   tray: {
     title: 'Share usage stats?',
-    description: 'Help improve Hermes. Your chats and files are never shared.',
+    description: 'Help improve Quanty. Your chats and files are never shared.',
     action: 'Review',
     clear: 'Clear'
   }

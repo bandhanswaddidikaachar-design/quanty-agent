@@ -40,7 +40,7 @@ export const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   'claude-code': 'Anthropic OAuth: Required Extra Usage Credits to Use Subscription',
   'google-ai-ultra': 'Google AI Ultra plan',
   'minimax-oauth': 'MiniMax',
-  nous: 'Nous Portal',
+  nous: 'Quanty Portal',
   'openai-codex': 'ChatGPT or Codex Subscription',
   'qwen-oauth': 'Qwen Code',
   xai: 'xAI',
@@ -200,10 +200,28 @@ export function modelDisplayParts(model: string): { name: string; tag: string } 
   return { name: prettifyBase(base) || model.trim() || 'No model', tag: tags.join(' ') }
 }
 
+const QUANTY_TIER_LABELS: Readonly<Record<string, string>> = {
+  'quant-crust': 'Quanty Crust',
+  'quant-mantle': 'Quanty Mantle',
+  'quant-core': 'Quanty Core'
+}
+
+function quantyTierLabel(model: string): string | null {
+  const base = modelBaseId(model).toLowerCase()
+
+  return QUANTY_TIER_LABELS[base] ?? null
+}
+
 /** Friendly one-line model name for menus and the status bar. The variant
  *  tag is part of the name: `…-4.8` vs `…-4.8-thinking` must never collapse
  *  to the same label on any surface (#88597). */
 export function displayModelName(model: string): string {
+  const tier = quantyTierLabel(model)
+
+  if (tier) {
+    return tier
+  }
+
   const { name, tag } = modelDisplayParts(model)
 
   return tag ? `${name} ${tag}` : name
@@ -256,6 +274,12 @@ export function formatModelPillLabel(
     supportsUltrafast?: boolean
   }
 ): string {
+  const tier = quantyTierLabel(model)
+
+  if (tier) {
+    return tier
+  }
+
   const name = modelDisplayParts(model).name
   const tag = model.trim() ? pillSpeedTag(options) || modelVariantTag(model) : ''
 

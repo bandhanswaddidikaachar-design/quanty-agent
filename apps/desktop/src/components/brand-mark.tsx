@@ -10,12 +10,22 @@ const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/
 // scripts/generate_icons.py from the girl SVGs + squircle backgrounds; size
 // via className (default size-14).
 export function BrandMark({ className, ...props }: React.ComponentProps<'span'>) {
-  const { renderedMode } = useTheme()
-  const dark = renderedMode === 'dark'
+  useTheme()
 
   return (
-    <span className={cn('inline-flex size-14 shrink-0 items-center justify-center', className)} {...props}>
-      <img alt="" className="size-full object-contain" src={assetPath(dark ? 'nous-girl-dark.png' : 'nous-girl.png')} />
+    <span
+      aria-label="Quanty"
+      className={cn(
+        'inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 font-semibold text-white shadow-lg',
+        className
+      )}
+      {...props}
+    >
+      <img
+        alt="Quanty"
+        className="size-full rounded-2xl object-contain"
+        src={assetPath('icon.svg')}
+      />
     </span>
   )
 }

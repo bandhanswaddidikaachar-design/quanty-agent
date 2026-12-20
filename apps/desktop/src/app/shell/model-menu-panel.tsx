@@ -1,7 +1,7 @@
 import type { ModelOptionsResult } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
 import { Codicon } from '@/components/ui/codicon'
@@ -11,9 +11,17 @@ import { modelOptionsQueryKey, requestModelOptions } from '@/lib/model-options'
 import { cn } from '@/lib/utils'
 import { $currentModelSource } from '@/store/session'
 
+import { modelBaseId } from '@/lib/model-status-label'
+import { ModelMenuCloseContext } from './model-catalog-menu'
 import { LocalSetupMenuRow } from './local-setup-menu-row'
 import { ModelCatalogMenu } from './model-catalog-menu'
 import { type ModelMenuHostProps, useModelMenuController } from './use-model-menu-controller'
+
+const QUANTY_TIERS: ReadonlyArray<{ id: string; label: string; hint: string }> = [
+  { id: 'quant-crust', label: 'Crust', hint: 'Fast' },
+  { id: 'quant-mantle', label: 'Mantle', hint: 'Balanced' },
+  { id: 'quant-core', label: 'Core', hint: 'Deep' }
+]
 
 export { ModelMenuCloseContext } from './model-catalog-menu'
 export type { ModelSelection } from './use-model-menu-controller'
@@ -37,6 +45,9 @@ export function ModelMenuPanel({ onFollowDefaultModel, ...props }: ModelMenuPane
   const view = useSessionView()
   const modelSource = useStore($currentModelSource)
   const { activeSessionId, controller } = useModelMenuController(props)
+  const closeMenu = useContext(ModelMenuCloseContext)
+  const activeBaseModel = modelBaseId(controller.current.model || '').toLowerCase()
+  const tierProvider = controller.current.provider || 'custom'
   // Same condition as the pill's pin dot: a draft whose next session.create
   // ships the manual pick instead of the Settings default (#107410).
   const pinnedDraft = view.kind === 'primary' && !activeSessionId && modelSource === 'manual'
@@ -103,7 +114,42 @@ export function ModelMenuPanel({ onFollowDefaultModel, ...props }: ModelMenuPane
         </>
       }
       gateway={gateway}
-      header={<LocalSetupMenuRow />}
+      header={
+        <>
+          <div
+            aria-label="Quanty model tiers"
+            className="grid grid-cols-3 gap-1 border-b border-border/60 p-2"
+            data-testid="quanty-tier-picker"
+          >
+            {QUANTY_TIERS.map(tier => {
+              const active = activeBaseModel === tier.id
+
+              return (
+                <button
+                  aria-pressed={active}
+                  className={cn(
+                    'flex flex-col items-center justify-center rounded-md border px-2 py-1.5 text-center transition-colors',
+                    active
+                      ? 'border-primary/60 bg-primary/15 text-foreground'
+                      : 'border-border/50 bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                  )}
+                  key={tier.id}
+                  onClick={() => {
+                    const pickToken = controller.beginSelect()
+                    void controller.select(tier.id, tierProvider, pickToken)
+                    closeMenu?.()
+                  }}
+                  type="button"
+                >
+                  <span className="text-xs font-semibold leading-tight">{tier.label}</span>
+                  <span className="text-[10px] leading-tight opacity-75">{tier.hint}</span>
+                </button>
+              )
+            })}
+          </div>
+          <LocalSetupMenuRow />
+        </>
+      }
       includeMoa
       ownerConnectionId={ownerConnectionId}
       profile={profile}

@@ -57,6 +57,8 @@ export function CodeView() {
   const [reviewBusy, setReviewBusy] = useState(false)
   const [reviewMessage, setReviewMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null)
   const detailRequestRef = useRef(0)
+  const runsRef = useRef(runs)
+  runsRef.current = runs
 
   const loadRepos = useCallback(async () => {
     setReposLoading(true)
@@ -135,18 +137,23 @@ export function CodeView() {
     setReviewMessage(null)
     void fetchRunDetail(selectedRunId)
 
-    const listRun = runs.find(run => run.id === selectedRunId)
+    const listRun = runsRef.current.find(run => run.id === selectedRunId)
 
     if (listRun && !isActiveStatus(listRun.status)) {
       return
     }
 
     const timer = window.setInterval(() => {
+      const current = runsRef.current.find(run => run.id === selectedRunId)
+      if (current && !isActiveStatus(current.status)) {
+        window.clearInterval(timer)
+        return
+      }
       void fetchRunDetail(selectedRunId, true)
     }, 5_000)
 
     return () => window.clearInterval(timer)
-  }, [selectedRunId, fetchRunDetail, runs])
+  }, [selectedRunId, fetchRunDetail])
 
   const activeRun = runDetail && runDetail.id === selectedRunId ? runDetail : runs.find(run => run.id === selectedRunId) ?? null
   const repoValue = repos.length ? selectedRepo : manualRepo
@@ -221,7 +228,7 @@ export function CodeView() {
               <div className="qfl-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
                   <h2 className="qfl-card-title">New task</h2>
-                  <p className="qfl-card-sub">Runs are created in the background through quantcode-bridge.</p>
+                  <p className="qfl-card-sub">Runs execute securely in the background via QuantCode.</p>
                 </div>
 
                 {reposError ? (

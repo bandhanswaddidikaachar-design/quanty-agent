@@ -54,7 +54,7 @@ const copy = {
     sttNothingReady:
       'No speech-to-text provider can run for this agent yet. Voice input fails until one is set up: Local Whisper below, or pick another provider.',
     sttOrApiKey: 'Or use an API key instead:',
-    sttNotEntitled: 'Your Nous plan doesn’t include speech-to-text. Change your plan, or pick another provider.',
+    sttNotEntitled: 'Your Quanty plan doesn’t include speech-to-text. Change your plan, or pick another provider.',
     sttViewPlans: 'View plans',
     voiceModeDescription:
       'There are two kinds of voice call. Live voice (GPT-Live, Grok Voice, Gemini Live) talks with you in real time and hands real tasks to the agent; it needs a ChatGPT or xAI sign-in, or an API key from OpenAI, xAI or Gemini (an OpenAI API key bills $0.05 per minute for the voice layer). Voice Chat (not live) hears you, lets the agent answer, then reads the reply aloud, using the speech-to-text and text-to-speech settings below.',
@@ -68,7 +68,7 @@ const copy = {
       tools: 'Turn off any tools this agent shouldn’t use.',
       skills: 'Choose the skills this agent can use.',
       plugins: 'The plugins installed for this agent.',
-      messaging: 'Channels where you can talk to this agent outside Hermes.',
+      messaging: 'Channels where you can talk to this agent outside Quanty.',
       schedules: 'Tasks this agent runs on a schedule, and where it sends the results.',
       safety: 'When this agent asks first, and what it can see and reach.',
       browser: 'Saved logins this agent can use, and how its browser behaves.',

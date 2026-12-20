@@ -104,13 +104,24 @@ ALLOWED_PKG = "com.example.browser"
 
 
 class FakeRequest:
-    def __init__(self, payload):
+    def __init__(self, payload, state=None):
         self._payload = payload
+        self.state = state if state is not None else types.SimpleNamespace()
 
     async def json(self):
         if isinstance(self._payload, Exception):
             raise self._payload
         return self._payload
+
+
+def verified_state(email="owner@quantrinity.in"):
+    session = types.SimpleNamespace(
+        user_id="usr_1",
+        email=email,
+        provider="self-hosted",
+        access_token="sess_access_token_value",
+    )
+    return types.SimpleNamespace(session=session)
 
 
 class PluginTestBase(unittest.TestCase):
@@ -805,6 +816,84 @@ class RouteTests(PluginTestBase):
         with self.assertRaises(Exception) as ctx:
             asyncio.run(api.approve_approval("apr_missing", FakeRequest({})))
         self.assertEqual(getattr(ctx.exception, "status_code", None), 404)
+
+    def test_approval_steer_route_lifecycle(self):
+        api = self.api
+        minted = asyncio.run(api.create_pairing_code(FakeRequest({})))
+        paired = asyncio.run(api.pair_device(FakeRequest({"code": minted["code"], "name": "Steer Pixel"})))
+        device_id = paired["device_id"]
+        asyncio.run(api.set_device_policy(device_id, FakeRequest({"allowed_packages": [ALLOWED_PKG]})))
+
+        result = tools_mod.call_tool(
+            "phone_type_text",
+            {"device_id": device_id, "node_id": "n1", "text": "steer me", "wait_seconds": 0},
+        )
+        approval_id = result["approval_id"]
+
+        # Unauthenticated (even with spoofed headers) -> 401.
+        with self.assertRaises(Exception) as ctx:
+            asyncio.run(
+                api.steer_approval(
+                    approval_id,
+                    FakeRequest({"instruction": "focus"}, state=types.SimpleNamespace()),
+                )
+            )
+        self.assertEqual(getattr(ctx.exception, "status_code", None), 401)
+
+        # Empty / missing instruction -> 400.
+        for payload in ({"instruction": "   "}, {}, {"instruction": 7}):
+            with self.assertRaises(Exception) as ctx:
+                asyncio.run(api.steer_approval(approval_id, FakeRequest(payload, state=verified_state())))
+            self.assertEqual(getattr(ctx.exception, "status_code", None), 400, payload)
+
+        # Unknown approval -> 404.
+        with self.assertRaises(Exception) as ctx:
+            asyncio.run(api.steer_approval("apr_missing", FakeRequest({"instruction": "focus"}, state=verified_state())))
+        self.assertEqual(getattr(ctx.exception, "status_code", None), 404)
+
+        # Pending -> steered (single-use).
+        steered = asyncio.run(
+            api.steer_approval(
+                approval_id,
+                FakeRequest({"instruction": "  Do the other thing  "}, state=verified_state()),
+            )
+        )
+        self.assertTrue(steered["ok"])
+        self.assertEqual(steered["status"], "steered")
+        self.assertEqual(steered["approval_id"], approval_id)
+        self.assertEqual(steered["approval"]["status"], "steered")
+        self.assertEqual(steered["approval"]["instruction"], "Do the other thing")
+        self.assertEqual(steered["approval"]["decided_by"], "owner@quantrinity.in")
+        stored = self.store.get_approval(approval_id)
+        self.assertEqual(stored["status"], "steered")
+        self.assertEqual(stored["instruction"], "Do the other thing")
+        audit = self.store.list_audit(100)
+        self.assertTrue(any(entry["event"] == "approval_steered" for entry in audit["entries"]))
+
+        # Replay steer and any approve/deny after steer -> 409.
+        with self.assertRaises(Exception) as ctx:
+            asyncio.run(api.steer_approval(approval_id, FakeRequest({"instruction": "again"}, state=verified_state())))
+        self.assertEqual(getattr(ctx.exception, "status_code", None), 409)
+        for route_fn in (api.approve_approval, api.deny_approval):
+            with self.assertRaises(Exception) as ctx:
+                asyncio.run(route_fn(approval_id, FakeRequest({"actor": "route-test"})))
+            self.assertEqual(getattr(ctx.exception, "status_code", None), 409)
+
+        # Expired approval cannot be steered.
+        self.store.approval_ttl = -5
+        expired_result = tools_mod.call_tool(
+            "phone_type_text",
+            {"device_id": device_id, "node_id": "n2", "text": "expired steer", "wait_seconds": 0},
+        )
+        with self.assertRaises(Exception) as ctx:
+            asyncio.run(
+                api.steer_approval(
+                    expired_result["approval_id"],
+                    FakeRequest({"instruction": "too late"}, state=verified_state()),
+                )
+            )
+        self.assertEqual(getattr(ctx.exception, "status_code", None), 409)
+        self.assertIn("APPROVAL_EXPIRED", str(getattr(ctx.exception, "detail", "")))
 
     def test_plugin_api_manifest_and_tool_schema_contract(self):
         manifest_path = PLUGIN_ROOT / "dashboard" / "manifest.json"

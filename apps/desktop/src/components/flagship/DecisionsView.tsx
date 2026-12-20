@@ -32,7 +32,7 @@ function formatTime(value?: string): string {
   return new Date(parsed).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-function DecisionCard({ item }: { item: DecisionItem }) {
+export function DecisionCardItem({ item }: { item: DecisionItem }) {
   const [busy, setBusy] = useState<'approve' | 'reject' | 'steer' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [steerOpen, setSteerOpen] = useState(false)
@@ -44,7 +44,7 @@ function DecisionCard({ item }: { item: DecisionItem }) {
       setError(null)
 
       try {
-        await sendDecisionAction(item, action, { comment })
+        await sendDecisionAction(item, action, action === 'steer' ? { instruction: comment ?? '' } : { comment })
         await refreshDecisions(true)
       } catch (err) {
         setError(errorMessage(err))
@@ -67,7 +67,15 @@ function DecisionCard({ item }: { item: DecisionItem }) {
             <span className="qfl-badge" data-tone={riskTone(item.risk)}>
               <ShieldAlert size={11} /> {item.risk} risk
             </span>
-            <span className="qfl-hint">{item.plugin}</span>
+            <span className="qfl-hint">
+              {item.plugin === 'quantcode-bridge'
+                ? 'QuantCode'
+                : item.plugin === 'quantos-ecosystem'
+                  ? 'Quantrinity'
+                  : item.plugin === 'quanty-phone-control'
+                    ? 'Device Control'
+                    : item.plugin}
+            </span>
           </div>
           <h3 className="qfl-decision-title">{item.title}</h3>
         </div>
@@ -277,7 +285,7 @@ export function DecisionsView() {
           ) : items.length > 0 ? (
             <div className="qfl-deck">
               {items.map(item => (
-                <DecisionCard item={item} key={`${item.plugin}:${item.id}`} />
+                <DecisionCardItem item={item} key={`${item.plugin}:${item.id}`} />
               ))}
             </div>
           ) : null}

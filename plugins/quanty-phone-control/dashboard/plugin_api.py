@@ -259,3 +259,39 @@ async def deny_approval(approval_id: str, request: Request) -> dict[str, Any]:
             actor=actor,
             note=note,
         )
+
+
+def _verified_caller(request: Request | None) -> dict[str, Any] | None:
+    state = getattr(request, "state", None)
+    if state is None:
+        return None
+    session = getattr(state, "session", None)
+    if session is not None:
+        user_id = getattr(session, "user_id", "") or ""
+        email = getattr(session, "email", "") or ""
+        access_token = getattr(session, "access_token", "") or ""
+        if user_id or email or access_token:
+            return {
+                "verified": True,
+                "user_id": str(user_id),
+                "email": str(email),
+                "provider": str(getattr(session, "provider", "") or ""),
+            }
+    if getattr(state, "token_authenticated", False):
+        principal = getattr(state, "token_principal", None)
+        principal_id = getattr(principal, "principal", "") if principal is not None else ""
+        return {"verified": True, "user_id": str(principal_id or "service"), "email": "", "provider": "token"}
+    if getattr(state, "hosted_http_authenticated", False):
+        return {"verified": True, "user_id": "dashboard", "email": "", "provider": "dashboard"}
+    return None
+
+
+@router.post("/approvals/{approval_id}/steer")
+async def steer_approval(approval_id: str, request: Request) -> dict[str, Any]:
+    caller = _verified_caller(request)
+    if caller is None:
+        raise HTTPException(status_code=401, detail="unauthorized")
+    body = await _json_body(request, allow_empty=True)
+    actor = str(caller.get("email") or caller.get("user_id") or "dashboard")
+    with _errors():
+        return _tools_mod.get_store().steer_approval(approval_id, body.get("instruction"), actor=actor)

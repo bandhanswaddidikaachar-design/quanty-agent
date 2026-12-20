@@ -190,3 +190,16 @@ async def reject(approval_id: str, request: Request):
     result = core.op_reject(approval_id, actor)
     status_code = int(result.get("http_status") or (200 if result.get("ok") else 400))
     return JSONResponse(status_code=status_code, content=result)
+
+
+@router.post("/approvals/{approval_id}/steer")
+async def steer(approval_id: str, request: Request):
+    caller = core.dashboard_caller(request)
+    if caller is None:
+        return _unauthorized()
+    body = await _json_body(request)
+    actor = _actor(caller)
+    credential = core.resolve_credential(request, caller)
+    result = core.op_steer(approval_id, body.get("instruction"), actor, credential)
+    status_code = int(result.get("http_status") or (200 if result.get("ok") else 400))
+    return JSONResponse(status_code=status_code, content=result)

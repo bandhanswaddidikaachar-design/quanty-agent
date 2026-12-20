@@ -321,7 +321,7 @@ _LOGIN_HTML_TEMPLATE = """\
   <circle cx="2930" cy="766" r="46" fill="url(#w1-qw-dot)"/>
 </svg>
     </a>
-    <span class="top-tag"><i></i> QuantOS · One account, every app</span>
+    <span class="top-tag"><i></i> QUANTRINITY · ONE ACCOUNT, EVERY APP</span>
   </header>
 
   <main>
@@ -440,12 +440,12 @@ __PROVIDER_BUTTONS__
   </main>
 
   <footer class="foot">
-    <nav class="ecosystem" aria-label="QuantOS ecosystem">
-      <span class="eco-label">QuantOS ecosystem</span>
+    <nav class="ecosystem" aria-label="Quantrinity ecosystem">
+      <span class="eco-label">QUANTRINITY ECOSYSTEM</span>
       <a class="eco eco-mail" href="https://quantmail.in" target="_blank" rel="noopener noreferrer"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg></span>QuantMail</a>
       <a class="eco eco-git" href="https://git.quantrinity.in" target="_blank" rel="noopener noreferrer"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6" r="2.2"/><circle cx="6.5" cy="18" r="2.2"/><circle cx="17.5" cy="9" r="2.2"/><path d="M6.5 8.2v7.6"/><path d="M17.5 11.2c0 3.3-4.2 3.3-7.5 3.3"/></svg></span>QuantGit</a>
       <a class="eco eco-zing" href="https://quantzing.quantrinity.in" target="_blank" rel="noopener noreferrer"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5L4.5 11 10 9l2-5.5Z"/></svg></span>QuantZing</a>
-      <a class="eco eco-cooks" href="https://cooks.quantrinity.in" target="_blank" rel="noopener noreferrer"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14a7 7 0 0 1-14 0Z"/><path d="M9 8.5c0-1.6 1.3-1.8 1.3-3.2M13.5 8.5c0-1.6 1.3-1.8 1.3-3.2"/></svg></span>QuantCooks</a>
+      <a class="eco eco-cooks" href="https://cooks.quantrinity.in" target="_blank" rel="noopener noreferrer"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m10 9.5 4.5 3-4.5 3v-6Z"/></svg></span>QuantCooks</a>
       <a class="eco eco-quanty" href="https://quanty.quantrinity.in" aria-current="page"><span class="dot" aria-hidden="true"><svg viewBox="0 0 512 512"><circle cx="242" cy="234" r="106" fill="none" stroke="#fff" stroke-width="52" stroke-dasharray="380 300" stroke-linecap="round" transform="rotate(70 242 234)"/><path d="M300 300 L384 384" stroke="#fff" stroke-width="52" stroke-linecap="round"/></svg></span>Quanty <span class="active-tag">You're here</span></a>
     </nav>
     <div class="legal">
@@ -545,7 +545,7 @@ _EMPTY_HTML = _render_notice_html(
         "<p>This dashboard is bound to a non-loopback host but no authentication\n"
         "providers are available.</p>\n"
         "<p>Configure the bundled username/password provider or an OAuth provider.\n"
-        'See the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard#authentication-gated-mode">dashboard\n'
+        'See the <a href="https://quantrinity.in/help">dashboard\n'
         "authentication documentation</a> for setup instructions.</p>\n"
         "<p>For auth-free local use, bind to <code>127.0.0.1</code> and connect through\n"
         "an SSH tunnel or Tailscale.</p>"
@@ -574,7 +574,7 @@ _PRIVATE_LAUNCH_HTML = _render_notice_html(
     body=(
         "<p>This local loopback Webapp opens through a private launch link,\n"
         "not browser sign-in cookies.</p>\n"
-        "<p>Run <code>hermes webapp</code> on this computer to open and sign\n"
+        "<p>Run <code>quanty webapp</code> on this computer to open and sign\n"
         "this browser in.</p>\n"
         "<p>To use browser sign-in over the network, bind the Webapp to a\n"
         "non-loopback address or set <code>webapp.public_url</code>.</p>"
@@ -588,7 +588,7 @@ _PRIVATE_DASHBOARD_LAUNCH_HTML = _render_notice_html(
     body=(
         "<p>This local dashboard opens through a one-use launch link,\n"
         "not browser sign-in cookies.</p>\n"
-        "<p>Run <code>hermes dashboard</code> in a terminal on this computer\n"
+        "<p>Run <code>quanty dashboard</code> in a terminal on this computer\n"
         "for a link that signs this browser in.</p>"
     ),
 )
@@ -603,7 +603,7 @@ def render_private_launch_html(surface: str = "webapp") -> str:
 # step is done, so the tab points back to the app instead of the provider's invalid_grant error. It
 # claims no sign-in: the app has yet to redeem its one-time code at ``/auth/native/token``.
 _NATIVE_SIGN_IN_DONE_HTML = _render_notice_html(
-    title="Return to the app — Hermes Agent",
+    title="Return to the app — Quanty",
     heading="You can return to the app",
     body=(
         "<p>This browser step is already done.</p>\n"
@@ -713,7 +713,7 @@ def render_login_html(*, next_path: str = "", prefix: str = "") -> str:
         if getattr(p, "supports_password", False) else
         f'      <a class="provider-btn" '
         f'href="{prefix}/auth/login?provider={html.escape(name, quote=True)}{next_qs}">'
-        f'Sign in with {html.escape("Quanty ID" if name == "self-hosted" else p.display_name)}</a>'
+        f'Sign in with {html.escape("QuantID" if name == "self-hosted" else p.display_name)}</a>'
         for name, p in interactive
     ]
     needs_password_script = any(getattr(p, "supports_password", False) for _, p in interactive)
@@ -762,7 +762,7 @@ def render_native_provider_choice_html(
         href = html.escape(f"{authorize_path}?{urlencode({**common, 'provider': name})}",
                            quote=True)
         buttons.append(f'      <a class="provider-btn" href="{href}">'
-                       f'Sign in with {html.escape("Quanty ID" if name == "self-hosted" else p.display_name)}</a>')
+                       f'Sign in with {html.escape("QuantID" if name == "self-hosted" else p.display_name)}</a>')
     if not buttons:
         return _EMPTY_HTML
     return _apply_proxy_prefix(

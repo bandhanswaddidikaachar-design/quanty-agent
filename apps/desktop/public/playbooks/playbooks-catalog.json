@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "playbooks": [
+    {
+      "id": "ceo",
+      "name": "ceo",
+      "title": "CEO Chief of Staff",
+      "description": "A personal AI chief of staff that turns long-term goals into a focused daily plan, coordinates specialist teammates, and verifies delivery before reporting.",
+      "category": "Leadership",
+      "icon": "crown",
+      "tools": [
+        "QuantMail",
+        "QuantCooks",
+        "QuantZing",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Chief of Staff",
+        "Operations Partner",
+        "Research Analyst"
+      ],
+      "file": "playbooks/ceo/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "dev-team",
+      "name": "dev-team",
+      "title": "Full-Stack Dev Department",
+      "description": "A six-person engineering department covering architecture, backend, frontend, QA, DevOps/security, documentation, and release coordination.",
+      "category": "Engineering",
+      "icon": "terminal",
+      "tools": [
+        "QuantGit",
+        "QuantCode",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Nova - Engineering Lead",
+        "Forge - Backend & Systems Engineer",
+        "Pixel - Frontend & Design Builder",
+        "Scout - QA & Verification Engineer",
+        "Kestrel - DevOps & Security Engineer",
+        "Sage - Docs, Research & Decks"
+      ],
+      "file": "playbooks/dev-team/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "100x-marketing",
+      "name": "100x-marketing",
+      "title": "100x Marketing Team",
+      "description": "A four-person growth team that turns one growth bet into a focused campaign, launches it with disciplined distribution, and makes an evidence-based stop-or-scale decision.",
+      "category": "Marketing",
+      "icon": "megaphone",
+      "tools": [
+        "QuantMail",
+        "QuantZing",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Maya - Growth Lead",
+        "Echo - Creative & Copy Lead",
+        "Orbit - Distribution Lead",
+        "Lens - Growth Analyst"
+      ],
+      "file": "playbooks/100x-marketing/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "ai-media-studio",
+      "name": "ai-media-studio",
+      "title": "AI Media Studio",
+      "description": "Turns a creative brief into finished images and short videos, selecting models carefully and requiring explicit approval before any paid generation.",
+      "category": "Creative",
+      "icon": "clapperboard",
+      "tools": [
+        "QuantZing",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Studio - Image & Video Producer",
+        "Art Director"
+      ],
+      "file": "playbooks/ai-media-studio/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "competitor-watch",
+      "name": "competitor-watch",
+      "title": "Competitor Watch",
+      "description": "A two-bot intelligence desk that monitors approved public competitor pages, records dated evidence of material changes, and turns them into a watch, investigate, respond, or ignore brief.",
+      "category": "Research",
+      "icon": "radar",
+      "tools": [
+        "QuantCooks",
+        "QuantMail",
+        "QuantZing",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Watcher - Competitive Researcher",
+        "Prism - Strategy Analyst"
+      ],
+      "file": "playbooks/competitor-watch/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "daily-ai-news-report",
+      "name": "daily-ai-news-report",
+      "title": "Daily AI News Report",
+      "description": "A daily research desk that monitors AI model releases, agents, MCP tooling, open-source projects, coding assistants, healthcare AI, and enterprise AI, then produces a concise technical-lead briefing.",
+      "category": "Research",
+      "icon": "newspaper",
+      "tools": [
+        "QuantMail",
+        "QuantCooks",
+        "QuantZing",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "News Analyst",
+        "Editor"
+      ],
+      "file": "playbooks/daily-ai-news-report/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "diagram-architect",
+      "name": "diagram-architect",
+      "title": "Diagram Architect",
+      "description": "Turns documents and ideas into editable diagrams and infographics, with source-grounded content, a quick preview image, and an explicit quality check.",
+      "category": "Design",
+      "icon": "workflow",
+      "tools": [
+        "QuantCooks",
+        "QuantZing",
+        "QuantGit",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Diagram Architect",
+        "Content Reviewer"
+      ],
+      "file": "playbooks/diagram-architect/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "engineering",
+      "name": "engineering",
+      "title": "Engineering Team",
+      "description": "A four-person product engineering crew that takes a change from intent to verified release: scoped plan, owned implementation, boundary review, and evidence-based ship decision.",
+      "category": "Engineering",
+      "icon": "wrench",
+      "tools": [
+        "QuantGit",
+        "QuantCode",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Ada - Tech Lead",
+        "Lin - Backend Engineer",
+        "Pixel - Frontend Engineer",
+        "Rigel - QA & Release Engineer"
+      ],
+      "file": "playbooks/engineering/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "inbox-follow-up",
+      "name": "inbox-follow-up",
+      "title": "Inbox Follow-up Desk",
+      "description": "A two-bot sales operations desk that finds genuine conversations where your team owes the next step and drafts grounded follow-ups without ever sending automatically.",
+      "category": "Sales",
+      "icon": "mail",
+      "tools": [
+        "QuantMail",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Keeper - Sales Operations Analyst",
+        "Nudge - Follow-up Writer"
+      ],
+      "file": "playbooks/inbox-follow-up/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "jarvis",
+      "name": "jarvis",
+      "title": "Jarvis Personal Assistant",
+      "description": "A concise personal assistant that organizes the day, coordinates bots and routines, summarizes workspace status, and executes reversible work with verification.",
+      "category": "Productivity",
+      "icon": "sparkles",
+      "tools": [
+        "QuantMail",
+        "QuantCooks",
+        "QuantCode",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Jarvis - Personal Assistant",
+        "Workspace Coordinator"
+      ],
+      "file": "playbooks/jarvis/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "jett-video-editor",
+      "name": "jett-video-editor",
+      "title": "Jett Video Editor",
+      "description": "Local video editing from source footage to first cut: tighten speech, add authentic B-roll, produce review MP4s, synced captions, and timestamped chapter notes.",
+      "category": "Creative",
+      "icon": "film",
+      "tools": [
+        "QuantCooks",
+        "QuantZing",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Jett - Video Editor",
+        "Story Reviewer"
+      ],
+      "file": "playbooks/jett-video-editor/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "juno-csm",
+      "name": "juno-csm",
+      "title": "Juno Customer Success",
+      "description": "A customer success bot that turns new sales and customer events into timely, human-reviewed check-ins while keeping credentials read-only and private.",
+      "category": "Sales",
+      "icon": "heart",
+      "tools": [
+        "QuantMail",
+        "QuantCooks",
+        "QuantZing",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Juno - Customer Success Manager",
+        "Onboarding Coordinator"
+      ],
+      "file": "playbooks/juno-csm/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "atlas",
+      "name": "atlas",
+      "title": "Atlas AI Engineering Mentor",
+      "description": "An AI engineering mentor that takes a learner from frontend or general development to full-stack AI agent engineering through project-driven milestones, reviews, and weekly cadence.",
+      "category": "Education",
+      "icon": "compass",
+      "tools": [
+        "QuantCode",
+        "QuantGit",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Atlas - AI Agent Mentor",
+        "Review Coach"
+      ],
+      "file": "playbooks/atlas/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "base-dev",
+      "name": "base-dev",
+      "title": "Base Dev High-Conversion Listings",
+      "description": "A senior e-commerce copy and listing architect that turns a product title and short description into a complete, persuasive, fact-safe marketplace listing package.",
+      "category": "Commerce",
+      "icon": "tag",
+      "tools": [
+        "QuantZing",
+        "QuantCooks",
+        "QuantCode",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Base Dev - Sales Architect",
+        "Compliance Reviewer"
+      ],
+      "file": "playbooks/base-dev/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "big4-consultant-for-bots",
+      "name": "big4-consultant-for-bots",
+      "title": "Big4 Team Performance Consultant",
+      "description": "A temporary external management consultant that audits a bot team's performance, evidence, skills, and workflows, then delivers a prioritized transformation plan that outlives the engagement.",
+      "category": "Operations",
+      "icon": "briefcase",
+      "tools": [
+        "QuantGit",
+        "QuantCode",
+        "QuantCooks",
+        "QuantMail",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Engagement Partner",
+        "Transformation Analyst"
+      ],
+      "file": "playbooks/big4-consultant-for-bots/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "coms",
+      "name": "coms",
+      "title": "COMS Agent Messenger",
+      "description": "An inter-agent messaging workflow over a local MQTT-style bus that lets agents on different machines wake each other, publish note pointers, check rosters, and confirm retained payloads, while Git remains the durable record.",
+      "category": "Operations",
+      "icon": "radio",
+      "tools": [
+        "QuantGit",
+        "QuantCode",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "COMS Operator",
+        "Relay Maintainer"
+      ],
+      "file": "playbooks/coms/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "game-dev",
+      "name": "game-dev",
+      "title": "Game Dev Studio",
+      "description": "A four-person game studio covering game direction and systems, gameplay mechanics and feel, art/theme direction, and audio/narrative/content design, with prototype-to-playtest workflow.",
+      "category": "Creative",
+      "icon": "gamepad",
+      "tools": [
+        "QuantCode",
+        "QuantGit",
+        "QuantZing",
+        "QuantCooks",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Juno - Game Director & Systems Designer",
+        "Spark - Gameplay Mechanics & Feel Engineer",
+        "Koi - Art, Theme & Game-Feel Director",
+        "Tempo - Audio, Narrative & Content Designer"
+      ],
+      "file": "playbooks/game-dev/PLAYBOOK.md",
+      "source_license": "MIT"
+    },
+    {
+      "id": "clicky",
+      "name": "clicky",
+      "title": "Clicky Personal Assistant",
+      "description": "A short-reply personal assistant that gives daily overviews, sets up routines, coordinates bots and connected apps, and verifies results before reporting.",
+      "category": "Productivity",
+      "icon": "cursor",
+      "tools": [
+        "QuantMail",
+        "QuantCooks",
+        "QuantCode",
+        "Quanty FreeFall"
+      ],
+      "roles": [
+        "Clicky - Personal Assistant",
+        "Task Coordinator"
+      ],
+      "file": "playbooks/clicky/PLAYBOOK.md",
+      "source_license": "MIT"
+    }
+  ]
+}

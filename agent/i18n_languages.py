@@ -28,6 +28,7 @@ BUNDLED_LANGUAGE_INFO: dict[str, tuple[str, bool]] = {
     "es": ("Español", False),
     "fr": ("Français", False),
     "ga": ("Gaeilge", False),
+    "hi": ("हिन्दी (भारत)", False),
     "hu": ("Magyar", False),
     "it": ("Italiano", False),
     "ja": ("日本語", False),

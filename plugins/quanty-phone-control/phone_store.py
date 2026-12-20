@@ -499,7 +499,8 @@ CREATE TABLE IF NOT EXISTS approvals (
     decided_at REAL,
     decided_by TEXT,
     request_id TEXT,
-    note TEXT
+    note TEXT,
+    steer_instruction TEXT
 );
 CREATE TABLE IF NOT EXISTS used_nonces (
     nonce TEXT PRIMARY KEY,
@@ -565,6 +566,9 @@ class Store:
         with contextlib.closing(self._connect()) as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript(SCHEMA)
+            existing = {str(row[1]) for row in conn.execute("PRAGMA table_info(approvals)").fetchall()}
+            if "steer_instruction" not in existing:
+                conn.execute("ALTER TABLE approvals ADD COLUMN steer_instruction TEXT")
             conn.commit()
         with contextlib.suppress(OSError):
             os.chmod(self.db_path, 0o600)
@@ -1297,6 +1301,7 @@ class Store:
             "decided_by": row["decided_by"],
             "request_id": row["request_id"],
             "note": row["note"],
+            "instruction": row["steer_instruction"] if "steer_instruction" in set(row.keys()) else None,
         }
 
     def create_approval(
@@ -1504,4 +1509,71 @@ class Store:
             "request": self._public_request(request_row),
             "ticket_expires_at": ticket.expires_at,
             "ticket_id": ticket.ticket_id,
+        }
+
+    def steer_approval(
+        self,
+        approval_id: str,
+        instruction: Any,
+        actor: str = "dashboard",
+    ) -> dict[str, Any]:
+        if not isinstance(instruction, str) or not instruction.strip():
+            raise ValidationError("instruction is required", "INVALID_INSTRUCTION")
+        text = instruction.strip()
+        if len(text) > 4000:
+            raise ValidationError("instruction must be 4000 characters or fewer", "INVALID_INSTRUCTION")
+        if not isinstance(approval_id, str) or not approval_id.strip():
+            raise NotFoundError("Approval was not found", "APPROVAL_NOT_FOUND")
+        now = _now()
+        with self._tx() as conn:
+            row = conn.execute(
+                "SELECT * FROM approvals WHERE approval_id=?", (approval_id,)
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"Approval {approval_id!r} was not found", "APPROVAL_NOT_FOUND")
+            if row["status"] != "pending":
+                raise ConflictError(
+                    f"Approval is already {row['status']}", "APPROVAL_ALREADY_DECIDED"
+                )
+            if row["expires_at"] is not None and float(row["expires_at"]) <= now:
+                conn.execute(
+                    "UPDATE approvals SET status='expired', updated_at=? WHERE approval_id=?",
+                    (now, approval_id),
+                )
+                self._audit(
+                    conn,
+                    "approval_expired",
+                    device_id=row["device_id"],
+                    actor=actor,
+                    action=row["tool"],
+                    target=row["target"],
+                    result="expired",
+                    detail={"approval_id": approval_id},
+                )
+                conn.commit()
+                raise ConflictError("Approval request has expired", "APPROVAL_EXPIRED")
+            conn.execute(
+                "UPDATE approvals SET status='steered', updated_at=?, decided_at=?, decided_by=?, "
+                "steer_instruction=? WHERE approval_id=?",
+                (now, now, str(actor)[:60], text, approval_id),
+            )
+            self._audit(
+                conn,
+                "approval_steered",
+                device_id=row["device_id"],
+                actor=actor,
+                action=row["tool"],
+                target=row["target"],
+                result="steered",
+                detail={"approval_id": approval_id, "instruction": text},
+            )
+            updated = conn.execute(
+                "SELECT * FROM approvals WHERE approval_id=?", (approval_id,)
+            ).fetchone()
+        return {
+            "ok": True,
+            "status": "steered",
+            "approval": self._public_approval(updated),
+            "approval_id": approval_id,
+            "instruction": text,
         }

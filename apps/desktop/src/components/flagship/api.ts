@@ -19,7 +19,6 @@ import type {
   RiskLevel
 } from './types'
 
-export const AI_API_BASE = 'https://ai.quantrinity.in'
 export const QUANTCODE_PLUGIN = 'quantcode-bridge'
 export const ECOSYSTEM_PLUGIN = 'quantos-ecosystem'
 export const PHONE_PLUGIN = 'quanty-phone-control'
@@ -29,8 +28,7 @@ export const ECOSYSTEM_API = `/api/plugins/${ECOSYSTEM_PLUGIN}`
 export const PHONE_API = `/api/plugins/${PHONE_PLUGIN}`
 export const PLAYBOOKS_URL = '/playbooks/playbooks-catalog.json'
 export const KNOWLEDGE_SAME_ORIGIN_URL = `${ECOSYSTEM_API}/notebooks`
-export const KNOWLEDGE_AI_URL = `${AI_API_BASE}/v1/knowledge/notebooks`
-export const FREEFALL_API = `${AI_API_BASE}/v1/freefall`
+export const FREEFALL_API = `${ECOSYSTEM_API}/freefall`
 
 export type ApiErrorKind = 'auth' | 'http' | 'network' | 'notFound' | 'parse' | 'timeout'
 
@@ -291,7 +289,7 @@ export async function listQuantcodeRepos(): Promise<QuantcodeRepo[]> {
   const rows = pickArray(payload, ['repos'])
 
   return rows
-    .map(row => {
+    .map((row): QuantcodeRepo | null => {
       const record = asRecord(row)
       const fullName = asString(record.full_name) ?? asString(record.fullName) ?? asString(record.name) ?? ''
       const name = asString(record.name) ?? fullName.split('/').filter(Boolean).at(-1) ?? fullName
@@ -582,14 +580,24 @@ export async function listAllApprovals(): Promise<ApprovalSourceResult[]> {
 
 export type DecisionAction = 'approve' | 'reject' | 'steer'
 
+export interface DecisionActionPayload {
+  comment?: string
+  instruction?: string
+}
+
 export async function sendDecisionAction(
   item: Pick<DecisionItem, 'id' | 'plugin'>,
   action: DecisionAction,
-  payload: { comment?: string } = {}
+  payload: DecisionActionPayload = {}
 ): Promise<void> {
   const url = `/api/plugins/${item.plugin}/approvals/${encodeURIComponent(item.id)}/${action}`
-  const body = action === 'reject' ? { reason: payload.comment ?? '', comment: payload.comment ?? '' } : { comment: payload.comment ?? '' }
-  await fetchJson<unknown>(url, { method: 'POST', body })
+  const body =
+    action === 'steer'
+      ? { instruction: payload.instruction ?? payload.comment ?? '' }
+      : action === 'reject'
+        ? { reason: payload.comment ?? '' }
+        : { comment: payload.comment ?? '' }
+  await fetchJson<unknown>(url, { method: 'POST', credentials: 'include', body })
 }
 
 /* --------------------- Connections & Devices --------------------- */
@@ -598,7 +606,7 @@ export function normalizeEcosystemApps(payload: unknown): EcosystemApp[] {
   const rows = pickArray(payload, ['apps'])
 
   return rows
-    .map(row => {
+    .map((row): EcosystemApp | null => {
       const record = asRecord(row)
       const id = asString(record.id) ?? asString(record.slug) ?? asString(record.name) ?? ''
       const name = asString(record.name) ?? asString(record.title) ?? id
@@ -607,7 +615,12 @@ export function normalizeEcosystemApps(payload: unknown): EcosystemApp[] {
         return null
       }
 
-      const healthRaw = asString(record.health) ?? asString(record.status)
+      const healthObj = asRecord(record.health)
+      const healthRaw =
+        asString(record.health) ??
+        asString(healthObj.status) ??
+        (typeof healthObj.up === 'boolean' ? (healthObj.up ? 'up' : 'down') : undefined) ??
+        asString(record.status)
       const normalizedHealth = healthRaw?.toLowerCase()
 
       let health: EcosystemApp['health'] = 'unknown'
@@ -643,10 +656,10 @@ export function normalizeEcosystemApps(payload: unknown): EcosystemApp[] {
         id: id || name,
         name,
         tagline: asString(record.tagline) ?? asString(record.description) ?? '',
-        url: asString(record.url) ?? asString(record.base_url),
+        url: asString(record.url) ?? asString(healthObj.url) ?? asString(record.base_url),
         health,
         healthRaw,
-        latencyMs: asNumber(record.latency_ms) ?? asNumber(record.latencyMs),
+        latencyMs: asNumber(record.latency_ms) ?? asNumber(healthObj.latency_ms) ?? asNumber(record.latencyMs),
         sso,
         raw: record
       } satisfies EcosystemApp
@@ -663,7 +676,7 @@ export function normalizeDevices(payload: unknown): PairedDevice[] {
   const rows = pickArray(payload, ['devices'])
 
   return rows
-    .map(row => {
+    .map((row): PairedDevice | null => {
       const record = asRecord(row)
       const id = asString(record.id) ?? asString(record.device_id) ?? asString(record.serial)
 
@@ -730,7 +743,7 @@ export function normalizeAuditEntries(payload: unknown): AuditEntry[] {
   const rows = pickArray(payload, ['entries', 'audit', 'items'])
 
   return rows
-    .map((row, index) => {
+    .map((row, index): AuditEntry => {
       const record = asRecord(row)
       const action = asString(record.action) ?? asString(record.event) ?? asString(record.type) ?? 'event'
       const id =
@@ -746,7 +759,6 @@ export function normalizeAuditEntries(payload: unknown): AuditEntry[] {
         raw: record
       } satisfies AuditEntry
     })
-    .filter((entry): entry is AuditEntry => Boolean(entry))
 }
 
 export async function listDeviceAudit(): Promise<AuditEntry[]> {
@@ -854,7 +866,7 @@ export function normalizeNotebooks(payload: unknown): KnowledgeNotebook[] {
   const rows = pickArray(payload, ['notebooks', 'items'])
 
   return rows
-    .map(row => {
+    .map((row): KnowledgeNotebook | null => {
       const record = asRecord(row)
       const id = asString(record.id) ?? asString(record.notebook_id) ?? asString(record.slug) ?? asString(record.title)
 
@@ -876,31 +888,14 @@ export function normalizeNotebooks(payload: unknown): KnowledgeNotebook[] {
 }
 
 export async function listKnowledgeNotebooks(): Promise<KnowledgeNotebooksResult> {
-  try {
-    const payload = await fetchJson<unknown>(KNOWLEDGE_SAME_ORIGIN_URL)
-    return { notebooks: normalizeNotebooks(payload), base: 'same-origin' }
-  } catch (sameOriginError) {
-    if (isErrorKind(sameOriginError, 'auth')) {
-      throw sameOriginError
-    }
-
-    try {
-      const payload = await fetchJson<unknown>(KNOWLEDGE_AI_URL, { credentials: 'include' })
-      return { notebooks: normalizeNotebooks(payload), base: 'ai' }
-    } catch (aiError) {
-      throw new FlagshipApiError(
-        `Notebooks are unavailable. Same-origin: ${errorMessage(sameOriginError)} · AI service: ${errorMessage(aiError)}`,
-        { kind: aiError instanceof FlagshipApiError ? aiError.kind : 'network', url: KNOWLEDGE_AI_URL }
-      )
-    }
-  }
+  const payload = await fetchJson<unknown>(KNOWLEDGE_SAME_ORIGIN_URL, { credentials: 'include' })
+  return { notebooks: normalizeNotebooks(payload), base: 'same-origin' }
 }
 
-export async function createKnowledgeNotebook(base: 'ai' | 'same-origin', title: string): Promise<KnowledgeNotebook | null> {
-  const url = base === 'ai' ? KNOWLEDGE_AI_URL : KNOWLEDGE_SAME_ORIGIN_URL
-  const payload = await fetchJson<unknown>(url, {
+export async function createKnowledgeNotebook(title: string): Promise<KnowledgeNotebook | null> {
+  const payload = await fetchJson<unknown>(KNOWLEDGE_SAME_ORIGIN_URL, {
     method: 'POST',
-    credentials: base === 'ai' ? 'include' : 'same-origin',
+    credentials: 'include',
     body: { title }
   })
   const record = pickRecord(payload, ['notebook'])
@@ -919,6 +914,29 @@ export async function createKnowledgeNotebook(base: 'ai' | 'same-origin', title:
     pageCount: asNumber(record.page_count) ?? asNumber(record.pageCount),
     raw: record
   }
+}
+
+function notebookUrl(id: string, suffix = ''): string {
+  return `${KNOWLEDGE_SAME_ORIGIN_URL}/${encodeURIComponent(id)}${suffix}`
+}
+
+export async function getKnowledgeNotebook(id: string): Promise<KnowledgeNotebook | null> {
+  const payload = await fetchJson<unknown>(notebookUrl(id), { credentials: 'include' })
+  const notebooks = normalizeNotebooks([pickRecord(payload, ['notebook'])])
+  return notebooks[0] ?? null
+}
+
+export async function listKnowledgeNotebookDocuments(id: string): Promise<Record<string, unknown>[]> {
+  const payload = await fetchJson<unknown>(notebookUrl(id, '/documents'), { credentials: 'include' })
+  return pickArray(payload, ['documents', 'items']).map(asRecord)
+}
+
+export async function queryKnowledgeNotebook(id: string, query: string): Promise<unknown> {
+  return fetchJson<unknown>(notebookUrl(id, '/query'), {
+    method: 'POST',
+    credentials: 'include',
+    body: { query }
+  })
 }
 
 /* --------------------------- FreeFall --------------------------- */

@@ -70,6 +70,8 @@ export function RoutinesFreeFallView() {
   const [steerOpen, setSteerOpen] = useState(false)
   const [steerText, setSteerText] = useState('')
   const detailToken = useRef(0)
+  const runsRef = useRef(runs)
+  runsRef.current = runs
 
   const loadRuns = useCallback(async () => {
     setRunsLoading(true)
@@ -135,7 +137,7 @@ export function RoutinesFreeFallView() {
     setSteerOpen(false)
     void fetchDetail(selectedId)
 
-    const listRun = runs.find(run => run.id === selectedId)
+    const listRun = runsRef.current.find(run => run.id === selectedId)
     const shouldPoll = !listRun || !isTerminal(listRun.status)
 
     if (!shouldPoll) {
@@ -143,11 +145,16 @@ export function RoutinesFreeFallView() {
     }
 
     const timer = window.setInterval(() => {
+      const current = runsRef.current.find(run => run.id === selectedId)
+      if (current && isTerminal(current.status)) {
+        window.clearInterval(timer)
+        return
+      }
       void fetchDetail(selectedId, true)
     }, 5_000)
 
     return () => window.clearInterval(timer)
-  }, [selectedId, fetchDetail, runs])
+  }, [selectedId, fetchDetail])
 
   // SSE stream for the selected run, with graceful polling fallback.
   useEffect(() => {
@@ -303,7 +310,7 @@ export function RoutinesFreeFallView() {
                   <AlertTriangle size={16} />
                   <div style={{ flex: 1 }}>
                     <strong>Free Fall service needs a connection.</strong> {runsError}
-                    <div className="qfl-hint" style={{ marginTop: 4 }}>Sign in to ai.quantrinity.in and retry. No runs are shown until the service responds.</div>
+                    <div className="qfl-hint" style={{ marginTop: 4 }}>Sign in to Quanty and retry. No runs are shown until the Free Fall service responds.</div>
                   </div>
                   <button className="qfl-btn" data-variant="sm" onClick={() => void loadRuns()} type="button">Retry</button>
                 </div>

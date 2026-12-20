@@ -106,7 +106,7 @@ export function VoiceMenu({
   const wake = useStore($wakeWord)
   const wakeNotice = useWakeNotice(wake.notice)
 
-  const phrase = wake.phrase || 'hey hermes'
+  const phrase = wake.phrase || 'hey quanty'
   const dictating = state.voice.active || voiceStatus !== 'idle'
   const wakeListening = wake.listening
   // Anything live keeps the trigger lit, so a folded menu can never look idle

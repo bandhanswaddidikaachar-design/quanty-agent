@@ -184,6 +184,8 @@ class BridgeRouteTests(unittest.TestCase):
             self.assertEqual(asyncio.run(approve(approval_id="apr_a.b", request=FakeRequest(headers=spy, body={}))).status_code, 401)
             reject = self._route("/approvals/{approval_id}/reject")
             self.assertEqual(asyncio.run(reject(approval_id="apr_a.b", request=FakeRequest(headers=spy, body={}))).status_code, 401)
+            steer = self._route("/approvals/{approval_id}/steer")
+            self.assertEqual(asyncio.run(steer(approval_id="apr_a.b", request=FakeRequest(headers=spy, body={"instruction": "focus"}))).status_code, 401)
 
     def test_health_reports_configured_without_secrets(self):
         with Sandbox():
@@ -505,6 +507,103 @@ class BridgeRouteTests(unittest.TestCase):
             self.assertEqual(response_json(rejected)["status"], "rejected")
             replay = asyncio.run(reject(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={})))
             self.assertEqual(replay.status_code, 409)
+
+    def test_steer_approval_lifecycle_validation_replay_and_upstream(self):
+        with Sandbox():
+            secret = "qc_secret_token_123456"
+            os.environ["QUANTCODE_TOKEN"] = secret
+            store = core.get_store()
+            approval = store.create_approval(
+                kind="quantcode_pr",
+                action="quantcode_pr_review",
+                title="Review run",
+                summary="Review run",
+                risk="low",
+                payload={"run_id": None, "files": []},
+                run_id=None,
+                actor="owner@quantrinity.in",
+            )
+            steer = self._route("/approvals/{approval_id}/steer")
+            spy = {"x-quant-user": "admin", "x-quant-actor-sub": "root", "x-quant-owner": "root"}
+
+            unauth = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(headers=spy, body={"instruction": "Focus"})))
+            self.assertEqual(unauth.status_code, 401)
+            self.assertEqual(response_json(unauth)["error"], "unauthorized")
+
+            empty = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={"instruction": "   "})))
+            self.assertEqual(empty.status_code, 400)
+            missing = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={})))
+            self.assertEqual(missing.status_code, 400)
+
+            not_found = asyncio.run(steer(approval_id="apr_missing.deadbeef", request=FakeRequest(state=verified_state(), body={"instruction": "Focus"})))
+            self.assertEqual(not_found.status_code, 404)
+
+            ok = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={"instruction": "  Focus on tests  "})))
+            self.assertEqual(ok.status_code, 200)
+            data = response_json(ok)
+            self.assertTrue(data["ok"])
+            self.assertEqual(data["status"], "steered")
+            self.assertEqual(data["approval_id"], approval["id"])
+            self.assertEqual(data["approval"]["id"], approval["id"])
+            self.assertEqual(data["approval"]["status"], "steered")
+            self.assertEqual(data["approval"]["instruction"], "Focus on tests")
+            self.assertEqual(data["instruction"], "Focus on tests")
+            self.assertEqual(data["approval"]["steered_by"], "owner@quantrinity.in")
+            self.assertFalse(data["upstream"]["attempted"])
+            stored = store.get_approval(approval["id"])
+            self.assertEqual(stored["status"], "steered")
+            self.assertEqual(stored["instruction"], "Focus on tests")
+            audit = store.audit_log(50)
+            self.assertTrue(any(entry["event"] == "approval_steered" for entry in audit))
+
+            replay = asyncio.run(steer(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={"instruction": "again"})))
+            self.assertEqual(replay.status_code, 409)
+            approve = self._route("/approvals/{approval_id}/approve")
+            reject = self._route("/approvals/{approval_id}/reject")
+            self.assertEqual(asyncio.run(approve(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={}))).status_code, 409)
+            self.assertEqual(asyncio.run(reject(approval_id=approval["id"], request=FakeRequest(state=verified_state(), body={}))).status_code, 409)
+
+            expired = store.create_approval(
+                kind="quantcode_pr",
+                action="quantcode_pr_review",
+                title="Expired",
+                summary="Expired",
+                risk="low",
+                payload={"run_id": None, "files": []},
+                run_id=None,
+                actor="owner@quantrinity.in",
+                ttl_seconds=-5,
+            )
+            expired_resp = asyncio.run(steer(approval_id=expired["id"], request=FakeRequest(state=verified_state(), body={"instruction": "Too late"})))
+            self.assertEqual(expired_resp.status_code, 410)
+            self.assertEqual(response_json(expired_resp)["status"], "expired")
+
+            with_run = store.create_approval(
+                kind="quantcode_pr",
+                action="quantcode_pr_review",
+                title="Steer run",
+                summary="Steer run",
+                risk="low",
+                payload={"run_id": "qcr_steerrun", "files": []},
+                run_id="qcr_steerrun",
+                actor="owner@quantrinity.in",
+            )
+            transport = FakeTransport(lambda call, timeout: (200, {}, b'{"ok":true}'))
+            patch1, patch2 = self._patch(transport)
+            with patch1, patch2:
+                forwarded = asyncio.run(steer(approval_id=with_run["id"], request=FakeRequest(state=verified_state(), body={"instruction": "Narrow the scope"})))
+            self.assertEqual(forwarded.status_code, 200)
+            forwarded_data = response_json(forwarded)
+            self.assertTrue(forwarded_data["upstream"]["attempted"])
+            self.assertTrue(forwarded_data["upstream"]["ok"])
+            self.assertEqual(forwarded_data["approval"]["steer"]["instruction"], "Narrow the scope")
+            self.assertEqual(len(transport.calls), 1)
+            call = transport.calls[0]
+            self.assertEqual(call["method"], "POST")
+            self.assertEqual(call["url"], "http://127.0.0.1:3110/v1/quantcode/runs/qcr_steerrun/steer")
+            self.assertEqual(call["headers"].get("authorization"), f"token {secret}")
+            self.assertEqual(json.loads(call["body"]), {"instruction": "Narrow the scope"})
+            self.assertNotIn(secret, json.dumps(forwarded_data))
 
 
 class BridgeToolTests(unittest.TestCase):

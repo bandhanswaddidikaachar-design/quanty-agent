@@ -79,7 +79,7 @@ const en: DiscoveryCopy = {
     openIntroduction: 'Open introduction'
   },
   renameItem: {
-    title: 'Hermes got a new look',
+    title: 'Quanty got a new look',
     description: 'See the new names and where your work lives',
     action: 'Open'
   },
@@ -87,15 +87,15 @@ const en: DiscoveryCopy = {
   routineResult: { description: (agent, when) => `${agent} · finished ${when}`, action: 'Open' },
   newVersion: {
     eyebrow: 'Update ready',
-    title: 'A new version of Hermes is ready',
+    title: 'A new version of Quanty is ready',
     description: 'It loads when you start a new chat. Nothing you’re doing is lost.',
-    notice: 'A new Hermes is ready. It loads when you start a new chat.',
+    notice: 'A new Quanty is ready. It loads when you start a new chat.',
     refresh: 'Refresh now',
     later: 'Later'
   },
   renameSplash: {
     eyebrow: 'Welcome back / What moved',
-    title: 'Hermes got a new look',
+    title: 'Quanty got a new look',
     subtitle: 'New names, familiar concepts. Select a row to find its new home.',
     listLabel: 'What was renamed',
     renamed: (classic, current) => `${classic}, now ${current}`,

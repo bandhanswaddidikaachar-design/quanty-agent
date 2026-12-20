@@ -6,7 +6,7 @@ import { redesignCopy } from '@/i18n/redesign-copy'
 // inline "Agent settings" link, so each locale supplies what surrounds it.
 const DESCRIPTION: Record<BundledLocale, readonly [what: string, before: string, after: string]> = {
   en: [
-    'Everything Hermes can use: what exists, what’s allowed, and what’s signed in.',
+    'Everything Quanty can use: what exists, what’s allowed, and what’s signed in.',
     ' To turn something on or off for one agent, open ',
     '.'
   ],

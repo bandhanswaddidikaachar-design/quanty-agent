@@ -175,6 +175,7 @@ export const LOCALE_ENDONYMS = {
   es: 'Español',
   fr: 'Français',
   ga: 'Gaeilge',
+  hi: 'हिन्दी (भारत)',
   hu: 'Magyar',
   it: 'Italiano',
   ja: '日本語',

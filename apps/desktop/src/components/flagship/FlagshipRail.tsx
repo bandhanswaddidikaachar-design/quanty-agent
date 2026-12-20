@@ -5,6 +5,7 @@ import {
   Code,
   MessageSquare,
   Moon,
+  Plug,
   Plus,
   Search,
   Settings,
@@ -169,7 +170,7 @@ export function FlagshipRail({
     { id: 'decisions', label: 'Decisions', route: FLAGSHIP_ROUTES.decisions, icon: <ShieldCheck size={17} />, badge: decisionCount },
     { id: 'brain', label: 'Brain & Library', route: FLAGSHIP_ROUTES.brain, icon: <Brain size={17} /> },
     { id: 'routines', label: 'Routines & FreeFall', route: FLAGSHIP_ROUTES.routines, icon: <Clock size={17} /> },
-    { id: 'devices', label: 'Connections & Devices', route: FLAGSHIP_ROUTES.devices, icon: <Store size={17} /> },
+    { id: 'devices', label: 'Connections & Devices', route: FLAGSHIP_ROUTES.devices, icon: <Plug size={17} /> },
     { id: 'market', label: 'Quanty Market', route: FLAGSHIP_ROUTES.market, icon: <Store size={17} /> }
   ]
 
@@ -184,7 +185,7 @@ export function FlagshipRail({
         <div aria-hidden="true" className="qfl-brand-mark">Q</div>
         <div className="qfl-brand-text">
           <span className="qfl-brand-name">Quanty</span>
-          <span className="qfl-brand-sub">Quantrinity OS</span>
+          <span className="qfl-brand-sub">Quantrinity Ecosystem</span>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 export { FlagshipRail, FLAGSHIP_ROUTES } from './FlagshipRail'
 export { ChatRosterView } from './ChatRosterView'
 export { CodeView } from './CodeView'
-export { DecisionsView } from './DecisionsView'
+export { DecisionsView, DecisionCardItem } from './DecisionsView'
 export { BrainLibraryView } from './BrainLibraryView'
 export { RoutinesFreeFallView } from './RoutinesFreeFallView'
 export { ConnectionsDevicesView } from './ConnectionsDevicesView'
