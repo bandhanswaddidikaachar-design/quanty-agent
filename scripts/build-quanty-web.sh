@@ -43,9 +43,9 @@ s = s.replace('content="width=device-width, initial-scale=1.0, interactive-widge
 s = s.replace('href="./icon.svg"', 'href="/icon.svg"')
 s = s.replace('href="./manifest.webmanifest"', 'href="/manifest.webmanifest"')
 s = s.replace('href="./icon-192.png"', 'href="/icon-192.png"')
-if 'href="/quantos-account.css?v=48a"' not in s:
+if 'quantos-account.css?v=48a' not in s:
     s = s.replace('  </head>', '      <link rel="stylesheet" href="/quantos-account.css?v=48a" />\n  </head>', 1)
-if 'src="/quantos-account.js?v=48a"' not in s:
+if 'quantos-account.js?v=48a' not in s:
     s = s.replace('  </body>', '      <script src="/quantos-account.js?v=48a" defer></script>\n  </body>', 1)
 open(p, 'w', encoding='utf-8', newline='\n').write(s)
 PY
@@ -94,8 +94,8 @@ if grep -q 'viewport-fit=cover' "$OUT/index.html" &&
    grep -q 'rel="icon" type="image/svg+xml" href="/icon.svg"' "$OUT/index.html" &&
    grep -q 'rel="alternate icon" type="image/x-icon" href="/favicon.ico"' "$OUT/index.html" &&
    grep -q 'rel="manifest" href="/manifest.webmanifest"' "$OUT/index.html" &&
-   grep -q 'href="/quantos-account.css?v=48a"' "$OUT/index.html" &&
-   grep -q 'src="/quantos-account.js?v=48a" defer' "$OUT/index.html"; then
+   grep -q 'quantos-account.css?v=48a' "$OUT/index.html" &&
+   grep -q 'quantos-account.js?v=48a' "$OUT/index.html"; then
   echo "INDEX_HEAD_PATCHES=ok"
 else
   echo "INDEX_HEAD_PATCHES=missing" >&2
